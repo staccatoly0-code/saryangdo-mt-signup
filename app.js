@@ -693,6 +693,9 @@ if (window.visualViewport) {
   vv.addEventListener('scroll', fit);
 }
 
+// 바 높이(오류 문구 포함)만큼 화면 아래 여백 확보
+new ResizeObserver(([e]) => document.documentElement.style.setProperty('--bar-h', `${e.target.offsetHeight}px`)).observe($('#bar'));
+
 /* ---------- 시작 ---------- */
 const saved = load();
 if (saved && saved.A) { A = saved.A; prune(); }
