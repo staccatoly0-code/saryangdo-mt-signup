@@ -331,13 +331,10 @@ const CTRL = {
     const years = [];
     for (let y = f.max; y >= f.min; y--) years.push(y);
     slot.innerHTML = `
-      <div class="wheel-row">
-        <div class="wheel" role="spinbutton" tabindex="0" aria-labelledby="l-${id}" aria-valuemin="${f.min}" aria-valuemax="${f.max}">
-          <div class="wheel-list">${years.map(y => `<div class="wheel-item" data-v="${y}" aria-hidden="true">${y}</div>`).join('')}</div>
-        </div>
-        <p class="wheel-hint" aria-hidden="true"></p>
+      <div class="wheel" role="spinbutton" tabindex="0" aria-labelledby="l-${id}" aria-valuemin="${f.min}" aria-valuemax="${f.max}">
+        <div class="wheel-list">${years.map(y => `<div class="wheel-item" data-v="${y}" aria-hidden="true">${y}</div>`).join('')}</div>
       </div>`;
-    const wheel = slot.querySelector('.wheel'), list = slot.querySelector('.wheel-list'), hint = slot.querySelector('.wheel-hint');
+    const wheel = slot.querySelector('.wheel'), list = slot.querySelector('.wheel-list');
     const items = [...list.children];
     const H = 44;
     let idx = Math.max(0, years.indexOf(A[id] || f.def));
@@ -355,7 +352,6 @@ const CTRL = {
       const y = years[idx];
       wheel.setAttribute('aria-valuenow', y);
       wheel.setAttribute('aria-valuetext', `${y}년`);
-      hint.textContent = `행사일 기준\n만 ${2026 - y}세`;
       if (A[id] !== y) { A[id] = y; changed(id); }
     };
     const go = (i, smooth = true) => list.scrollTo({ top: Math.max(0, Math.min(years.length - 1, i)) * H, behavior: smooth && !reduced ? 'smooth' : 'auto' });

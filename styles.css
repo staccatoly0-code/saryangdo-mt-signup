@@ -152,8 +152,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .lv .off { opacity: .28; }
 
 /* ---------- 휠 피커 (3줄) ---------- */
-.wheel-row { display: flex; align-items: center; gap: 20px; }
-.wheel { position: relative; flex: none; width: 140px; height: 132px; touch-action: pan-y; }
+.wheel { position: relative; height: 132px; touch-action: pan-y; }
 .wheel::before {
   content: ""; position: absolute; left: 0; right: 0; top: 44px; height: 44px; pointer-events: none;
   border-top: 1px solid rgba(140, 203, 255, .45); border-bottom: 1px solid rgba(140, 203, 255, .45);
@@ -173,7 +172,6 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
   color: var(--muted); will-change: transform, opacity;
 }
 .wheel-item.on { color: var(--text); }
-.wheel-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: pre-line; }
 
 /* ---------- 스테퍼 ---------- */
 .stepper { display: flex; align-items: center; gap: 16px; }
