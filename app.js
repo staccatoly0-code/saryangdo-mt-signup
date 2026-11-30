@@ -35,12 +35,12 @@ const FIELDS = {
     check: v => !v ? '연락처를 알려주세요' : !v.startsWith('010') ? '010으로 시작하는 번호를 입력해 주세요' : /^010-\d{4}-\d{4}$/.test(v) ? '' : '번호 11자리를 모두 입력해 주세요' },
   insta: { key: '인스타', label: '인스타 아이디', hint: '단톡방 초대·사진 공유용', type: 'insta', ph: 'instagram_id',
     check: v => !v ? '인스타 아이디를 알려주세요' : /^[A-Za-z0-9._]{1,30}$/.test(v) ? '' : '영문, 숫자, 마침표(.), 밑줄(_)만 쓸 수 있어요' },
-  region: { key: '지역', label: '사는 지역', hint: '카풀 매칭에 참고해요', type: 'choice', layout: 'chips',
-    opts: ['서울', '경기·인천', '부산', '대구·경북', '울산·경남', '광주·전라', '대전·충청', '강원', '제주', '기타'].map(v => ({ v })) },
+  region: { key: '지역', label: '사는 지역', hint: '카풀 매칭에 참고해요', type: 'text', ph: '예: 부산 해운대구', ac: 'address-level2', max: 30,
+    check: v => (v ? '' : '사는 지역을 적어주세요') },
   exp: { key: '낚시경험', label: '낚시 경험', hint: '처음이어도 괜찮아요', type: 'choice', opts: EXP },
   way: { key: '오는방법', label: '오는 방법', hint: '1/2(토) 10:30 가오치항 집결', type: 'choice',
     opts: [{ v: '자차', sub: '직접 운전', icon: IC.car }, { v: '대중교통', sub: '버스·기차', icon: IC.bus }, { v: '카풀 희망', sub: '태워주세요', icon: IC.pool }] },
-  carpool: { key: '카풀가능인원', label: '카풀 가능 인원', hint: '본인 제외, 0명도 괜찮아요', type: 'stepper', when: a => a.way === '자차', min: 0, max: 4,
+  carpool: { key: '카풀가능인원', label: '카풀 가능 인원', hint: '본인 제외, 0명도 괜찮아요', type: 'stepper', when: a => a.way === '자차', min: 0, max: 10, top: '10명 이상',
     err: '몇 명까지 태워줄 수 있는지 골라주세요' },
   drink: { key: '음주', label: '음주·주량', hint: '장보기 참고용, 강요는 없어요', type: 'choice', layout: 'grid',
     opts: [{ v: '안 마심', sub: '음료로 함께할게요' }, { v: '조금', sub: '소주 반 병 이하' }, { v: '적당히', sub: '소주 1병 내외' }, { v: '잘 마심', sub: '2병 이상' }] },
@@ -292,7 +292,7 @@ function renderScreen(i) {
 
 const CTRL = {
   text: (slot, id, f) => inputCtl(slot, id, v => v, v => v.trim(),
-    `<input class="ti" id="i-${id}" type="text" maxlength="40" placeholder="${esc(f.ph)}" autocomplete="${f.ac || 'off'}" enterkeyhint="next" aria-describedby="e-${id}">`),
+    `<input class="ti" id="i-${id}" type="text" maxlength="${f.max || 40}" placeholder="${esc(f.ph)}" autocomplete="${f.ac || 'off'}" enterkeyhint="next" aria-describedby="e-${id}">`),
   tel: (slot, id, f) => inputCtl(slot, id, formatPhone, v => v,
     `<input class="ti" id="i-${id}" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="${esc(f.ph)}" enterkeyhint="next" aria-describedby="e-${id}">`),
   insta: (slot, id, f) => inputCtl(slot, id, v => v.replace(/^@+/, '').replace(/\s/g, ''), v => v,
@@ -398,10 +398,10 @@ const CTRL = {
         <output aria-live="polite" aria-labelledby="l-${id}"></output>
         <button class="step-btn" type="button" data-d="1" aria-label="한 명 늘리기">+</button>
       </div>`;
-    let n = A[id];
+    let n = A[id] === f.top ? f.max : A[id];
     const out = slot.querySelector('output'), [minus, plus] = slot.querySelectorAll('button');
     const paint = () => {
-      out.innerHTML = `${n ?? '–'}<small>명</small>`;
+      out.innerHTML = `${n ?? '–'}<small>${n === f.max && f.top ? '명 이상' : '명'}</small>`;
       minus.disabled = n !== undefined && n <= f.min;
       plus.disabled = n !== undefined && n >= f.max;
     };
@@ -410,7 +410,7 @@ const CTRL = {
       if (!b) return;
       const d = Number(b.dataset.d);
       n = n === undefined ? (d > 0 ? 1 : 0) : Math.min(f.max, Math.max(f.min, n + d));
-      A[id] = n; paint(); changed(id);
+      A[id] = n === f.max && f.top ? f.top : n; paint(); changed(id);
       out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump');
     });
     paint();
@@ -466,10 +466,13 @@ function formatPhone(v) {
   return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
 }
 
+// 카풀 인원: 숫자는 'N명', 맨 위 값은 이미 '10명 이상' 문자열
+const people = v => (typeof v === 'number' ? `${v}명` : v);
+
 function display(id) {
   const v = A[id];
   if (id === 'insta') return `@${v}`;
-  if (id === 'carpool') return `${v}명 (본인 제외)`;
+  if (id === 'carpool') return `${people(v)} (본인 제외)`;
   if (id === 'birth') return `${v}년`;
   if (id === 'friend') return v || '없음';
   if (id === 'drink') return { 조금: '조금 (소주 반 병 이하)', 적당히: '적당히 (소주 1병 내외)', '잘 마심': '잘 마심 (2병 이상)' }[v] || v;
@@ -556,7 +559,7 @@ function payload() {
   const c = A.consent || {};
   return {
     이름: g('name'), 성별: g('gender'), 출생연도: g('birth'), 연락처: g('phone'), 인스타: g('insta'), 지역: g('region'),
-    낚시경험: g('exp'), 오는방법: g('way'), 카풀가능인원: visible('carpool') ? `${g('carpool')}명` : '',
+    낚시경험: g('exp'), 오는방법: g('way'), 카풀가능인원: visible('carpool') ? people(g('carpool')) : '',
     음주: display('drink'), 같이신청한친구: g('friend'),
     볼락낚시참여: g('dusk'), 볼락낚시경험: g('bolakExp'), 장비: g('gear'),
     개인정보동의: c.privacy ? 'Y' : 'N', 촬영동의: c.photo ? 'Y' : 'N', 입금환불확인: c.pay ? 'Y' : 'N',

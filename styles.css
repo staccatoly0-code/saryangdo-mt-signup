@@ -134,7 +134,6 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .opts { display: grid; gap: 8px; }
 .opts.seg { grid-template-columns: repeat(var(--n), 1fr); }
 .opts.grid { grid-template-columns: 1fr 1fr; }
-.opts.chips { display: flex; flex-wrap: wrap; }
 .opt {
   min-height: 48px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
@@ -147,8 +146,6 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .opt .ic { display: grid; color: var(--muted); margin-bottom: 2px; transition: color .2s; }
 .opt .ic svg.i { width: 22px; height: 22px; }
 .opts.grid .opt { align-items: flex-start; text-align: left; min-height: 60px; padding: 10px 14px; }
-.opts.chips .opt { min-height: 44px; padding: 0 14px; border-radius: 999px; }
-.opts.chips .opt b { font-weight: 500; }
 .opt[aria-checked="true"] { background: var(--inv-bg); color: var(--inv-text); border-color: var(--inv-bg); transform: scale(1.02); }
 .opt[aria-checked="true"] small { color: #4d5a76; }
 .opt[aria-checked="true"] .ic { color: var(--inv-text); }
