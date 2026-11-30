@@ -11,10 +11,20 @@ const CONFIG = {
 };
 
 const SECTIONS = ['기본 정보', '낚시', '이동·생활', '동의'];
+// 24px 라인 아이콘 (stroke 1.75, svg.i 스타일)
+const svg = (d, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24">${d}</svg>`;
+const level = n => svg([7, 12, 17].map((x, i) => `<path${i < n ? '' : ' class="off"'} d="M${x} 19V${15 - i * 4.5}"/>`).join(''), 'lv');
+const IC = {
+  car: svg('<path d="M4 12.5l1.8-4.2A2 2 0 0 1 7.6 7h8.8a2 2 0 0 1 1.8 1.3l1.8 4.2M4 12.5h16V17H4zM7 17v1.5M17 17v1.5"/>'),
+  bus: svg('<rect x="5" y="4" width="14" height="13" rx="2.5"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M7.5 17v2.5M16.5 17v2.5"/>'),
+  pool: svg('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14a5.5 5.5 0 0 1 3 5"/>'),
+  moon: svg('<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>'),
+  home: svg('<path d="M4 11l8-6.5 8 6.5M6 9.5V19h12V9.5M10 19v-4.5h4V19"/>'),
+};
 const EXP = [
-  { v: '처음', sub: '낚싯대는 처음 잡아봐요', icon: '🐣' },
-  { v: '몇 번 해봄', sub: '해본 적은 있어요', icon: '🎣' },
-  { v: '자주 함', sub: '손맛 좀 알아요', icon: '🐟' },
+  { v: '처음', sub: '낚싯대는 처음 잡아봐요', icon: level(1) },
+  { v: '몇 번 해봄', sub: '해본 적은 있어요', icon: level(2) },
+  { v: '자주 함', sub: '혼자서도 채비해요', icon: level(3) },
 ];
 
 // when: 조건부 질문. 조건이 꺼지면 답도 지워져요.
@@ -22,28 +32,28 @@ const STEPS = [
   { id: 'name', key: '이름', label: '이름', sec: 0, type: 'text', title: '이름을 알려주세요', sub: '신청 확인과 보험 가입에 쓰여요', ph: '이름', ac: 'name',
     check: v => (v.trim() ? '' : '이름을 알려주세요') },
   { id: 'gender', key: '성별', label: '성별', sec: 0, type: 'choice', title: '성별을 골라주세요', sub: '숙소 배정에 참고할게요',
-    opts: [{ v: '남성', icon: '🙋‍♂️' }, { v: '여성', icon: '🙋‍♀️' }] },
-  { id: 'birth', key: '출생연도', label: '출생연도', sec: 0, type: 'wheel', title: '태어난 해를 알려주세요', sub: '위아래로 넘겨서 골라주세요', min: 1998, max: 2006, def: 2002 },
+    opts: [{ v: '남성' }, { v: '여성' }] },
+  { id: 'birth', key: '출생연도', label: '출생연도', sec: 0, type: 'wheel', title: '태어난 해를 알려주세요', min: 1998, max: 2006, def: 2002 },
   { id: 'phone', key: '연락처', label: '연락처', sec: 0, type: 'tel', title: '연락처를 알려주세요', sub: '입금 안내를 문자로 보내드려요', ph: '010-0000-0000',
     check: v => !v ? '연락처를 알려주세요' : !v.startsWith('010') ? '010으로 시작하는 번호를 입력해 주세요' : /^010-\d{4}-\d{4}$/.test(v) ? '' : '번호 11자리를 모두 입력해 주세요' },
   { id: 'insta', key: '인스타', label: '인스타', sec: 0, type: 'insta', title: '인스타 아이디를 알려주세요', sub: '단톡방 초대와 사진 공유에 쓸게요', ph: 'instagram_id',
     check: v => !v ? '인스타 아이디를 알려주세요' : /^[A-Za-z0-9._]{1,30}$/.test(v) ? '' : '영문, 숫자, 마침표(.), 밑줄(_)만 쓸 수 있어요' },
   { id: 'region', key: '지역', label: '사는 지역', sec: 0, type: 'choice', grid: true, title: '어디에 살고 있나요?', sub: '카풀 매칭에 참고할게요',
     opts: ['서울', '경기·인천', '부산', '대구·경북', '울산·경남', '광주·전라', '대전·충청', '강원', '제주', '기타'].map(v => ({ v })) },
-  { id: 'exp', key: '낚시경험', label: '낚시 경험', sec: 1, type: 'choice', title: '낚시해 본 적 있나요?', sub: '처음이어도 괜찮아요. 다 알려드려요', opts: EXP },
+  { id: 'exp', key: '낚시경험', label: '낚시 경험', sec: 1, type: 'choice', title: '낚시해 본 적 있나요?', sub: '처음이어도 괜찮아요', opts: EXP },
   { id: 'dusk', key: '볼락낚시참여', label: '해질녘 볼락 낚시', sec: 1, type: 'choice', title: '해질녘 볼락 낚시,\n같이 할래요?', sub: '1일 차 저녁, 방파제에서 밤바다 낚시를 해요',
-    opts: [{ v: '참여', sub: '밤바다 손맛 보러 갈래요', icon: '🌙' }, { v: '불참', sub: '숙소에서 쉴게요', icon: '🛋️' }] },
+    opts: [{ v: '참여', sub: '방파제로 같이 갈게요', icon: IC.moon }, { v: '불참', sub: '숙소에서 쉴게요', icon: IC.home }] },
   { id: 'bolakExp', key: '볼락낚시경험', label: '볼락 낚시 경험', sec: 1, type: 'choice', when: a => a.dusk === '참여', title: '볼락 낚시는 해봤나요?', sub: '실력에 맞게 자리를 나눌게요', opts: EXP },
   { id: 'gear', key: '장비', label: '장비', sec: 1, type: 'choice', when: a => a.dusk === '참여', title: '낚시 장비가 있나요?', sub: '없으면 대여를 준비할게요',
-    opts: [{ v: '루어대·채비 있음', sub: '다 챙겨갈게요', icon: '🧰' }, { v: '낚싯대만 있음', sub: '채비는 필요해요', icon: '🎣' }, { v: '없음, 대여 필요', sub: '빈손으로 갈게요', icon: '🙌' }] },
+    opts: [{ v: '루어대·채비 있음', sub: '다 챙겨갈게요' }, { v: '낚싯대만 있음', sub: '채비는 필요해요' }, { v: '없음, 대여 필요', sub: '빈손으로 갈게요' }] },
   { id: 'way', key: '오는방법', label: '오는 방법', sec: 2, type: 'choice', title: '가오치항까지\n어떻게 올 건가요?', sub: '1/2(토) 오전 10:30 집결, 각자 이동해요',
-    opts: [{ v: '자차', sub: '직접 운전해서 갈게요', icon: '🚗' }, { v: '대중교통', sub: '버스·기차로 갈게요', icon: '🚌' }, { v: '카풀 희망', sub: '차 있는 분과 같이 가고 싶어요', icon: '🙋' }] },
-  { id: 'carpool', key: '카풀가능인원', label: '카풀 가능 인원', sec: 2, type: 'stepper', when: a => a.way === '자차', title: '몇 명까지\n태워줄 수 있나요?', sub: '본인 제외 인원이에요. 어려우면 0명도 괜찮아요', min: 0, max: 4, def: 0 },
-  { id: 'drink', key: '음주', label: '음주·주량', sec: 2, type: 'choice', title: '술은 어느 정도 마셔요?', sub: '장보기 양을 정할 때만 참고해요. 강요는 없어요',
-    opts: [{ v: '안 마심', sub: '음료로 함께할게요', icon: '🥤' }, { v: '조금', sub: '소주 반 병 이하', icon: '🍺' }, { v: '적당히', sub: '소주 1병 내외', icon: '🍶' }, { v: '잘 마심', sub: '2병 이상', icon: '🍻' }] },
+    opts: [{ v: '자차', sub: '직접 운전해서 갈게요', icon: IC.car }, { v: '대중교통', sub: '버스·기차로 갈게요', icon: IC.bus }, { v: '카풀 희망', sub: '차 있는 분과 같이 가고 싶어요', icon: IC.pool }] },
+  { id: 'carpool', key: '카풀가능인원', label: '카풀 가능 인원', sec: 2, type: 'stepper', when: a => a.way === '자차', title: '몇 명까지\n태워줄 수 있나요?', sub: '본인 제외 인원이에요. 어려우면 0명도 괜찮아요.', min: 0, max: 4, def: 0 },
+  { id: 'drink', key: '음주', label: '음주·주량', sec: 2, type: 'choice', title: '술은 어느 정도 마셔요?', sub: '장보기 양을 정할 때만 참고해요. 강요는 없어요.',
+    opts: [{ v: '안 마심', sub: '음료로 함께할게요' }, { v: '조금', sub: '소주 반 병 이하' }, { v: '적당히', sub: '소주 1병 내외' }, { v: '잘 마심', sub: '2병 이상' }] },
   { id: 'friend', key: '같이신청한친구', label: '같이 신청한 친구', sec: 2, type: 'text', optional: true, title: '같이 신청한 친구가 있나요?', sub: '이름을 적어주면 방이나 조를 붙여드릴게요', ph: '예) 김바다, 이볼락' },
   { id: 'consent', label: '약관', sec: 3, type: 'consent', title: '마지막으로\n확인해 주세요' },
-  { id: 'review', sec: 3, type: 'review', title: '입력한 내용을\n확인해 주세요', sub: '누르면 바로 고칠 수 있어요' },
+  { id: 'review', sec: 3, type: 'review', title: '입력한 내용을\n확인해 주세요', sub: '항목을 누르면 고칠 수 있어요' },
 ];
 
 const TERMS = [
@@ -438,15 +448,16 @@ function renderIntro() {
   el.className = 'intro';
   el.setAttribute('aria-labelledby', 'h-intro');
   el.innerHTML = `
-    <span class="eyebrow">참가 신청 12/1 – 12/19</span>
-    <h1 class="poster-title" id="h-intro" tabindex="-1">사량도<br><em>볼락 낚시 MT</em></h1>
-    <p class="poster-date"><b>2027.1.2(토) – 1.3(일)</b> · 1박 2일</p>
+    <p class="eyebrow">2027 겨울 MT · 참가 신청</p>
+    <h1 class="poster-title" id="h-intro" tabindex="-1"><span class="big">사량도</span><span class="sub">볼락 낚시 MT</span></h1>
+    <p class="poster-date"><b>2027. 1. 2 토 – 1. 3 일</b> · 1박 2일</p>
     <dl class="facts">
       <div><dt>장소</dt><dd>사량도<small>경남 통영</small></dd></div>
       <div><dt>모집</dt><dd>40명<small>20~28세</small></dd></div>
-      <div class="wide"><dt>집결</dt><dd>가오치항 오전 10:30<small>각자 이동해요 · 카풀 매칭 도와드려요</small></dd></div>
+      <div><dt>집결</dt><dd>1/2(토) 오전 10:30 · 가오치항<small>각자 이동, 카풀은 매칭해 드려요</small></dd></div>
+      <div><dt>신청 기간</dt><dd>12/1 – 12/19</dd></div>
     </dl>
-    <p class="intro-note">약 2분이면 끝나요 · 작성 중인 내용은 자동 저장돼요</p>`;
+    <p class="intro-note">2분 정도 걸려요. 작성 중인 내용은 자동 저장됩니다.</p>`;
   return { el, read: () => null, focus: () => el.querySelector('h1').focus({ preventScroll: true }) };
 }
 
@@ -457,8 +468,8 @@ function renderDone() {
   el.className = 'done';
   el.setAttribute('aria-labelledby', 'h-done');
   el.innerHTML = `
-    <div class="done-badge" aria-hidden="true">🎣</div>
-    <h1 class="q-title" id="h-done" tabindex="-1">신청 완료!</h1>
+    <div class="done-badge" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><path d="M19 28.5l6 6 12-13"/></svg></div>
+    <h1 class="q-title" id="h-done" tabindex="-1">신청이 접수됐어요</h1>
     <p class="q-sub">${esc(doneName)}님, 사량도 밤바다에서 만나요</p>
     <dl class="next-steps">
       <div><dt>참가비</dt><dd>${esc(CONFIG.FEE)}</dd></div>
@@ -526,12 +537,12 @@ function celebrate() {
   const cv = $('#confetti'), ctx = cv.getContext('2d');
   const dpr = Math.min(2, devicePixelRatio || 1);
   const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
-  const colors = ['#ff8a3d', '#bfe6ff', '#ffffff', '#7fd6ff', '#ffc38f'];
-  const ps = Array.from({ length: 90 }, (_, i) => ({
+  const colors = ['#8ccbff', '#ffffff', '#c3cedd', '#b4ddff'];
+  const ps = Array.from({ length: 40 }, (_, i) => ({
     x: W / 2 + (Math.random() - .5) * W * .3, y: H * .38,
     vx: (Math.random() - .5) * 14 * dpr, vy: (-Math.random() * 14 - 6) * dpr,
     r: (Math.random() * 4 + 3) * dpr, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
-    c: colors[i % colors.length], kind: i % 9 === 0 ? 'fish' : i % 3 === 0 ? 'bubble' : 'bit',
+    c: colors[i % colors.length], kind: i % 4 === 0 ? 'bubble' : 'bit',
   }));
   const t0 = performance.now();
   const frame = t => {
@@ -542,9 +553,8 @@ function celebrate() {
     for (const p of ps) {
       p.vy += .32 * dpr; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      if (p.kind === 'fish') { ctx.font = `${18 * dpr}px sans-serif`; ctx.fillText('🐟', -9 * dpr, 6 * dpr); }
-      else if (p.kind === 'bubble') { ctx.strokeStyle = p.c; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 7); ctx.stroke(); }
-      else { ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); }
+      if (p.kind === 'bubble') { ctx.strokeStyle = p.c; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 7); ctx.stroke(); }
+      else { ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 4, p.r * 2, p.r / 2); }
       ctx.restore();
     }
     requestAnimationFrame(frame);
