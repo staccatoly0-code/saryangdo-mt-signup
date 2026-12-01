@@ -128,6 +128,16 @@ function errOf(id) {
 }
 const screenErrs = i => SCREENS[i].fields.map(id => [id, errOf(id)]).filter(e => e[1]);
 
+// 단일 선택을 눌러 화면이 다 채워지면 300ms 뒤 다음으로. 화면에 단일 선택·동의만 있을 때만
+// (입력칸·휠·스테퍼·복수 선택·선택 입력이 있는 화면은 직접 다음). 새 탭·화면 이동 시 취소.
+let auto = 0;
+const onlyChoices = i => SCREENS[i].fields.filter(visible).every(id => FIELDS[id].type === 'consent' || (FIELDS[id].type === 'choice' && !FIELDS[id].multi));
+function autoNext() {
+  const v = view, i = cur;
+  if (typeof i !== 'number' || !onlyChoices(i) || screenErrs(i).length) return;
+  auto = setTimeout(() => { if (view === v && !busy) next(); }, 300);
+}
+
 /* ---------- 헤더·바 ---------- */
 const bar = { primary: $('#primary'), secondary: $('#secondary'), msg: $('#barMsg') };
 
@@ -176,6 +186,7 @@ function mount(el, dir) {
 
 // field: 확인 화면에서 누른 항목 → 그 항목으로 스크롤·포커스
 function show(id, dir = 1, field) {
+  clearTimeout(auto);
   cur = id;
   view = id === 'intro' ? renderIntro() : id === 'done' ? renderDone() : id === 'review' ? renderReview() : renderScreen(id);
   updateHeader();
@@ -249,6 +260,7 @@ function reveal(node) {
 
 // 답이 바뀔 때마다: 저장, 조건부 항목 펼침/접힘, 오류 지우기
 function changed(id) {
+  clearTimeout(auto);
   prune(); save();
   if (!view || !view.ctl || !(id in view.ctl)) return;
   clearErr(id);
@@ -335,7 +347,7 @@ const CTRL = {
     group.addEventListener('click', e => {
       const c = e.target.closest('.opt');
       if (!c) return;
-      A[id] = c.dataset.v; mark(A[id]); changed(id);
+      A[id] = c.dataset.v; mark(A[id]); changed(id); autoNext();
     });
     group.addEventListener('keydown', e => {
       const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -434,7 +446,7 @@ const CTRL = {
   consent(slot, id) {
     const c = { privacy: false, photo: false, pay: false, ...A[id] };
     slot.innerHTML = `
-      <label class="check all"><input type="checkbox" data-all><span class="box">${ICON_CHECK}</span>전체 동의하기</label>
+      <label class="check all"><input type="checkbox" data-all><span class="box">${ICON_CHECK}</span>전체 동의</label>
       <div class="terms">
         ${TERMS.map(t => `
           <div class="term">
@@ -452,7 +464,7 @@ const CTRL = {
     const boxes = [...slot.querySelectorAll('[data-k]')];
     const sync = () => { all.checked = boxes.every(b => b.checked); };
     const set = () => { A[id] = { ...c }; sync(); changed(id); };
-    all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; c[b.dataset.k] = all.checked; }); set(); });
+    all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; c[b.dataset.k] = all.checked; }); set(); autoNext(); });
     boxes.forEach(b => b.addEventListener('change', () => { c[b.dataset.k] = b.checked; set(); }));
     slot.querySelectorAll('.more').forEach(b => b.addEventListener('click', () => {
       const open = b.getAttribute('aria-expanded') !== 'true';
