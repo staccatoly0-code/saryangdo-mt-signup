@@ -38,9 +38,10 @@ const FIELDS = {
   region: { key: '지역', label: '사는 지역', hint: '카풀 매칭에 참고해요', type: 'text', ph: '예: 부산 해운대구', ac: 'address-level2', max: 30,
     check: v => (v ? '' : '사는 지역을 적어주세요') },
   exp: { key: '낚시경험', label: '낚시 경험', hint: '처음이어도 괜찮아요', type: 'choice', opts: EXP },
-  way: { key: '오는방법', label: '오는 방법', hint: '1/2(토) 10:30 가오치항 집결', type: 'choice',
+  way: { key: '오는방법', label: '오는 방법', hint: '여러 개 골라도 돼요 · 1/2(토) 10:30 가오치항 집결', type: 'choice', multi: true,
+    err: '오는 방법을 하나 이상 골라주세요',
     opts: [{ v: '자차', sub: '직접 운전', icon: IC.car }, { v: '대중교통', sub: '버스·기차', icon: IC.bus }, { v: '카풀 희망', sub: '태워주세요', icon: IC.pool }] },
-  carpool: { key: '카풀가능인원', label: '카풀 가능 인원', hint: '본인 제외, 0명도 괜찮아요', type: 'stepper', when: a => a.way === '자차', min: 0, max: 10, top: '10명 이상',
+  carpool: { key: '카풀가능인원', label: '카풀 가능 인원', hint: '본인 제외, 0명도 괜찮아요', type: 'stepper', when: a => a.way?.includes('자차'), min: 0, max: 10, top: '10명 이상',
     err: '몇 명까지 태워줄 수 있는지 골라주세요' },
   drink: { key: '음주', label: '음주·주량', hint: '장보기 참고용, 강요는 없어요', type: 'choice', layout: 'grid',
     opts: [{ v: '안 마심', sub: '음료로 함께할게요' }, { v: '조금', sub: '소주 반 병 이하' }, { v: '적당히', sub: '소주 1병 내외' }, { v: '잘 마심', sub: '2병 이상' }] },
@@ -104,6 +105,12 @@ function save() {
   try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify({ A, at: cur, editing })); } catch {}
 }
 // 예전 저장본은 at이 질문 id('phone' 등) → 그 질문이 있는 화면으로
+// 복수 선택 항목: 예전 단일 문자열 → 배열, 목록에 없는 값은 버리고 옵션 순서로
+const multiVal = (f, v) => f.opts.map(o => o.v).filter(x => (Array.isArray(v) ? v : [v]).includes(x));
+function restore(a) {
+  for (const id in FIELDS) if (FIELDS[id].multi && id in a) a[id] = multiVal(FIELDS[id], a[id]);
+  return a;
+}
 function resolveAt(at) {
   if (at === 'review' || SCREENS[at]) return at;
   return Math.max(0, SCREENS.findIndex(sc => sc.fields.includes(at)));
@@ -117,7 +124,7 @@ function errOf(id) {
   if (!visible(id) || f.optional) return '';
   if (f.check) return f.check(v ?? '');
   if (f.type === 'consent') return v && v.privacy && v.pay ? '' : '필수 항목에 동의해 주세요';
-  return v === undefined || v === '' ? f.err || '하나를 골라주세요' : '';
+  return v === undefined || v === '' || v.length === 0 ? f.err || '하나를 골라주세요' : '';
 }
 const screenErrs = i => SCREENS[i].fields.map(id => [id, errOf(id)]).filter(e => e[1]);
 
@@ -300,13 +307,25 @@ const CTRL = {
   choice(slot, id, f) {
     const lay = f.layout || 'seg', val = A[id];
     slot.innerHTML = `
-      <div class="opts ${lay}" role="radiogroup" aria-labelledby="l-${id}" aria-describedby="e-${id}" style="--n:${f.opts.length}">
+      <div class="opts ${lay}" role="${f.multi ? 'group' : 'radiogroup'}" aria-labelledby="l-${id}" aria-describedby="e-${id}" style="--n:${f.opts.length}">
         ${f.opts.map((o, i) => `
-          <button class="opt" type="button" role="radio" aria-checked="${o.v === val}" tabindex="${(val ? o.v === val : i === 0) ? 0 : -1}" data-v="${esc(o.v)}">
-            ${o.icon ? `<span class="ic" aria-hidden="true">${o.icon}</span>` : ''}<b>${esc(o.v)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}
+          <button class="opt" type="button" role="${f.multi ? 'checkbox' : 'radio'}" aria-checked="${f.multi ? !!val?.includes(o.v) : o.v === val}" tabindex="${f.multi || (val ? o.v === val : i === 0) ? 0 : -1}" data-v="${esc(o.v)}">
+            ${f.multi ? `<span class="tick">${ICON_CHECK}</span>` : ''}${o.icon ? `<span class="ic" aria-hidden="true">${o.icon}</span>` : ''}<b>${esc(o.v)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}
           </button>`).join('')}
       </div>`;
     const opts = [...slot.querySelectorAll('.opt')];
+    if (f.multi) {
+      // 체크박스처럼 각각 토글, 탭으로 이동
+      slot.querySelector('.opts').addEventListener('click', e => {
+        const c = e.target.closest('.opt');
+        if (!c) return;
+        const on = c.getAttribute('aria-checked') !== 'true';
+        c.setAttribute('aria-checked', on);
+        A[id] = multiVal(f, opts.filter(o => o.getAttribute('aria-checked') === 'true').map(o => o.dataset.v));
+        changed(id);
+      });
+      return { focus: () => opts[0].focus({ preventScroll: true }) };
+    }
     const mark = v => opts.forEach((c, i) => {
       const on = c.dataset.v === v;
       c.setAttribute('aria-checked', on);
@@ -471,6 +490,7 @@ function display(id) {
   if (id === 'carpool') return `${people(v)} (본인 제외)`;
   if (id === 'birth') return `${v}년`;
   if (id === 'friend') return v || '없음';
+  if (id === 'way') return (v || []).join(', ');
   if (id === 'drink') return { 조금: '조금 (소주 반 병 이하)', 적당히: '적당히 (소주 1병 내외)', '잘 마심': '잘 마심 (2병 이상)' }[v] || v;
   return v ?? '';
 }
@@ -555,7 +575,7 @@ function payload() {
   const c = A.consent || {};
   return {
     이름: g('name'), 성별: g('gender'), 출생연도: g('birth'), 연락처: g('phone'), 인스타: g('insta'), 지역: g('region'),
-    낚시경험: g('exp'), 오는방법: g('way'), 카풀가능인원: visible('carpool') ? people(g('carpool')) : '',
+    낚시경험: g('exp'), 오는방법: display('way'), 카풀가능인원: visible('carpool') ? people(g('carpool')) : '',
     음주: display('drink'), 같이신청한친구: g('friend'),
     볼락낚시참여: g('dusk'), 볼락낚시경험: g('bolakExp'), 장비: g('gear'),
     개인정보동의: c.privacy ? 'Y' : 'N', 촬영동의: c.photo ? 'Y' : 'N', 입금환불확인: c.pay ? 'Y' : 'N',
@@ -697,5 +717,5 @@ new ResizeObserver(([e]) => document.documentElement.style.setProperty('--bar-h'
 
 /* ---------- 시작 ---------- */
 const saved = load();
-if (saved && saved.A) { A = saved.A; prune(); }
+if (saved && saved.A) { A = restore(saved.A); prune(); }
 show('intro', 0);

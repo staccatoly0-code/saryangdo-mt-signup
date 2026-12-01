@@ -149,6 +149,10 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .opt[aria-checked="true"] { background: var(--inv-bg); color: var(--inv-text); border-color: var(--inv-bg); transform: scale(1.02); }
 .opt[aria-checked="true"] small { color: #4d5a76; }
 .opt[aria-checked="true"] .ic { color: var(--inv-text); }
+.opt { position: relative; }
+.opt .tick { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; background: var(--inv-text); transform: scale(0); transition: transform .2s var(--ease); }
+.opt .tick svg { width: 10px; height: 10px; stroke: var(--inv-bg); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.opt[aria-checked="true"] .tick { transform: scale(1); }
 .lv .off { opacity: .28; }
 
 /* ---------- 휠 피커 (3줄) ---------- */
