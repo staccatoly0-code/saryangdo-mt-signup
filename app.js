@@ -30,7 +30,7 @@ const EXP = [
 const FIELDS = {
   name: { key: '이름', label: '이름', type: 'text', ph: '이름', ac: 'name', check: v => (v ? '' : '이름을 알려주세요') },
   gender: { key: '성별', label: '성별', type: 'choice', opts: [{ v: '남성' }, { v: '여성' }] },
-  birth: { key: '출생연도', label: '출생연도', type: 'wheel', min: 1998, max: 2006, def: 2002 },
+  birth: { key: '출생연도', label: '출생연도', type: 'wheel', min: 1960, max: 2008, def: 2002 },
   phone: { key: '연락처', label: '연락처', hint: '입금 안내를 문자로 보내드려요', type: 'tel', ph: '010-0000-0000',
     check: v => !v ? '연락처를 알려주세요' : !v.startsWith('010') ? '010으로 시작하는 번호를 입력해 주세요' : /^010-\d{4}-\d{4}$/.test(v) ? '' : '번호 11자리를 모두 입력해 주세요' },
   insta: { key: '인스타', label: '인스타 아이디', hint: '단톡방 초대·사진 공유용', type: 'insta', ph: 'instagram_id',
@@ -519,7 +519,7 @@ function renderIntro() {
     <p class="poster-date"><b>2027. 1. 2 토 – 1. 3 일</b> · 1박 2일</p>
     <dl class="facts">
       <div><dt>장소</dt><dd>사량도<small>경남 통영</small></dd></div>
-      <div><dt>모집</dt><dd>40명<small>20~28세</small></dd></div>
+      <div><dt>모집</dt><dd>40명</dd></div>
       <div><dt>집결</dt><dd>1/2(토) 오전 10:30 · 가오치항<small>각자 이동, 카풀은 매칭해 드려요</small></dd></div>
       <div><dt>신청 기간</dt><dd>12/1 – 12/19</dd></div>
     </dl>
