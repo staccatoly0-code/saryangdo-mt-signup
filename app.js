@@ -115,7 +115,7 @@ function resolveAt(at) {
   if (at === 'review' || SCREENS[at]) return at;
   return Math.max(0, SCREENS.findIndex(sc => sc.fields.includes(at)));
 }
-const visible = id => !FIELDS[id].when || FIELDS[id].when(A);
+const visible = id => !FIELDS[id].when || !!FIELDS[id].when(A);
 function prune() {
   for (const id in FIELDS) if (!visible(id)) delete A[id];
 }
