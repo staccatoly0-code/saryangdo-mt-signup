@@ -12,7 +12,7 @@ const CONFIG = {
 
 // 24px 라인 아이콘 (stroke 1.75, svg.i 스타일)
 const svg = (d, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24">${d}</svg>`;
-const level = n => svg([7, 12, 17].map((x, i) => `<path${i < n ? '' : ' class="off"'} d="M${x} 19V${15 - i * 4.5}"/>`).join(''), 'lv');
+const level = n => svg([6, 10, 14, 18].map((x, i) => `<path${i < n ? '' : ' class="off"'} d="M${x} 19V${15 - i * 3.5}"/>`).join(''), 'lv');
 const IC = {
   car: svg('<path d="M4 12.5l1.8-4.2A2 2 0 0 1 7.6 7h8.8a2 2 0 0 1 1.8 1.3l1.8 4.2M4 12.5h16V17H4zM7 17v1.5M17 17v1.5"/>'),
   bus: svg('<rect x="5" y="4" width="14" height="13" rx="2.5"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M7.5 17v2.5M16.5 17v2.5"/>'),
@@ -22,7 +22,7 @@ const SKILL = [
   { v: '처음이에요', icon: level(1) },
   { v: '몇 번 해봤어요', icon: level(2) },
   { v: '혼자서도 잘 잡아요', icon: level(3) },
-  { v: '고수예요', icon: level(3) },
+  { v: '고수예요', icon: level(4) },
 ];
 const SKILL_FROM = { '처음': '처음이에요', '몇 번 해봄': '몇 번 해봤어요', '자주 함': '혼자서도 잘 잡아요' };
 
@@ -30,7 +30,7 @@ const OWN_GEAR = '내 장비로 낚시할게요';
 // when: 조건부 항목. 조건이 꺼지면 접히고 답도 지워져요. A의 키(=필드 id)와 key(전송 키)는 예전과 같아요.
 const FIELDS = {
   name: { key: '이름', label: '이름', type: 'text', ph: '이름', ac: 'name', check: v => (v ? '' : '이름을 알려주세요') },
-  gender: { key: '성별', label: '성별', type: 'choice', opts: [{ v: '남성' }, { v: '여성' }] },
+  gender: { key: '성별', label: '성별', hint: '보험 가입·방 배정용', type: 'choice', opts: [{ v: '남성' }, { v: '여성' }] },
   birth: { key: '출생연도', label: '출생연도', type: 'wheel', min: 1960, max: 2008, def: 2002 },
   phone: { key: '연락처', label: '연락처', hint: '입금 안내를 문자로 보내드려요', type: 'tel', ph: '010-0000-0000',
     check: v => !v ? '연락처를 알려주세요' : !v.startsWith('010') ? '010으로 시작하는 번호를 입력해 주세요' : /^010-\d{4}-\d{4}$/.test(v) ? '' : '번호 11자리를 모두 입력해 주세요' },
@@ -49,7 +49,7 @@ const FIELDS = {
   // 라벨은 화면 제목과 겹쳐서 숨기고(스크린리더·확인 화면용으로만) 카드 세로 배치. main: 장비 있는 사람 쪽을 조금 더 눈에 띄게
   dusk: { key: '볼락낚시참여', label: '볼락 낚시', hideLabel: true, type: 'choice', layout: 'stack',
     opts: [{ v: OWN_GEAR, sub: '루어대·릴 챙겨올게요', main: true }, { v: '장비는 없지만 구경할게요', sub: '옆에서 구경하고 얘기해요' }, { v: '이번엔 쉴게요' }] },
-  bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 실력은요?', type: 'choice', layout: 'grid', when: a => a.dusk === OWN_GEAR, opts: SKILL },
+  bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 실력은요?', rvLabel: '볼락 낚시 실력', type: 'choice', layout: 'grid', when: a => a.dusk === OWN_GEAR, opts: SKILL },
   consent: { label: '약관', type: 'consent' },
 };
 
@@ -312,6 +312,9 @@ function renderScreen(i) {
       body.appendChild(c);
     } else body.appendChild(box);
   }
+  // 마지막 입력칸의 Enter는 다음 화면으로 가니 키보드에도 '완료'로
+  const ins = el.querySelectorAll('input.ti');
+  if (ins.length) ins[ins.length - 1].enterKeyHint = 'done';
   return { el, ctl, focus: () => el.querySelector('.q-title').focus({ preventScroll: true }) };
 }
 
@@ -520,7 +523,7 @@ function renderReview() {
   const row = (f, k, v) => `<div data-f="${f}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
   const rows = sc => sc.fields[0] === 'consent'
     ? row('consent', '개인정보 동의', c.privacy ? '동의함' : '동의 안 함') + row('consent', '촬영 동의', c.photo ? '동의함' : '동의 안 함') + row('consent', '입금·환불 확인', c.pay ? '확인함' : '확인 안 함')
-    : sc.fields.filter(visible).map(id => row(id, FIELDS[id].label, display(id))).join('');
+    : sc.fields.filter(visible).map(id => row(id, FIELDS[id].rvLabel || FIELDS[id].label, display(id))).join('');
   const el = document.createElement('section');
   el.className = 'review';
   el.setAttribute('aria-labelledby', 'h-review');

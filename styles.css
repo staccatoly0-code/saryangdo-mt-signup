@@ -115,13 +115,18 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .field input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font-size: 17px; font-weight: 500; letter-spacing: -.01em; caret-color: var(--accent); }
 .field input:focus-visible { outline: none; } /* .field가 포커스 링을 그려요 */
 .field input[type="tel"] { font-variant-numeric: tabular-nums; }
+/* 자동완성: iOS·Chrome의 흰/노란 배경 대신 어두운 칸 그대로 */
+.field input:-webkit-autofill, .field input:-webkit-autofill:hover, .field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text); caret-color: var(--accent);
+  -webkit-box-shadow: 0 0 0 1000px #0f1425 inset; transition: background-color 9999s;
+}
 .field input::placeholder { color: var(--faint); font-weight: 400; }
 .field .prefix { font-size: 17px; font-weight: 500; color: var(--faint); margin-right: 4px; }
 
 /* ---------- 묶음 화면: 항목 ---------- */
 .form .q-title { font-size: 24px; }
 .form .q-body { margin-top: 28px; }
-.f { padding-top: 26px; }
+.f { padding-top: 26px; scroll-margin: 24px 0 calc(var(--bar-h) + var(--kb) + 16px); }
 .q-body > .f:first-child { padding-top: 0; }
 .f-label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: #c9d6ec; letter-spacing: -.01em; }
 .f-label small { font-size: 12px; font-weight: 400; color: var(--faint); margin-left: 4px; }
