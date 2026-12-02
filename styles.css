@@ -154,6 +154,13 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .opt .tick svg { width: 10px; height: 10px; stroke: var(--inv-bg); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .opt[aria-checked="true"] .tick { transform: scale(1); }
 .lv .off { opacity: .28; }
+/* 세로 카드: main은 하늘색 테두리, 나머지는 한 톤 낮게 */
+.opts.stack { grid-template-columns: 1fr; }
+.opts.stack .opt { align-items: flex-start; text-align: left; min-height: 60px; padding: 12px 16px; }
+.opts.stack .opt.main:not([aria-checked="true"]) { border-color: rgba(140, 203, 255, .5); background: rgba(140, 203, 255, .06); }
+.opts.stack .opt:not(.main):not([aria-checked="true"]) { border-color: var(--hair); }
+.opts.stack .opt:not(.main):not([aria-checked="true"]) b { font-weight: 500; color: #c9d6ec; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- 휠 피커 (3줄) ---------- */
 .wheel { position: relative; height: 132px; touch-action: pan-y; }

@@ -17,8 +17,6 @@ const IC = {
   car: svg('<path d="M4 12.5l1.8-4.2A2 2 0 0 1 7.6 7h8.8a2 2 0 0 1 1.8 1.3l1.8 4.2M4 12.5h16V17H4zM7 17v1.5M17 17v1.5"/>'),
   bus: svg('<rect x="5" y="4" width="14" height="13" rx="2.5"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M7.5 17v2.5M16.5 17v2.5"/>'),
   pool: svg('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14a5.5 5.5 0 0 1 3 5"/>'),
-  moon: svg('<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>'),
-  home: svg('<path d="M4 11l8-6.5 8 6.5M6 9.5V19h12V9.5M10 19v-4.5h4V19"/>'),
 };
 const EXP = [
   { v: '처음', sub: '처음 잡아봐요', icon: level(1) },
@@ -26,6 +24,7 @@ const EXP = [
   { v: '자주 함', sub: '혼자 채비해요', icon: level(3) },
 ];
 
+const OWN_GEAR = '내 장비로 낚시할게요';
 // when: 조건부 항목. 조건이 꺼지면 접히고 답도 지워져요. A의 키(=필드 id)와 key(전송 키)는 예전과 같아요.
 const FIELDS = {
   name: { key: '이름', label: '이름', type: 'text', ph: '이름', ac: 'name', check: v => (v ? '' : '이름을 알려주세요') },
@@ -46,11 +45,10 @@ const FIELDS = {
   drink: { key: '음주', label: '음주·주량', hint: '장보기 참고용, 강요는 없어요', type: 'choice', layout: 'grid',
     opts: [{ v: '안 마심', sub: '음료로 함께할게요' }, { v: '조금', sub: '소주 반 병 이하' }, { v: '적당히', sub: '소주 1병 내외' }, { v: '잘 마심', sub: '2병 이상' }] },
   friend: { key: '같이신청한친구', label: '같이 신청한 친구', hint: '선택 · 방이나 조를 붙여드려요', type: 'text', optional: true, ph: '예) 김바다, 이볼락' },
-  dusk: { key: '볼락낚시참여', label: '해질녘 볼락 낚시', type: 'choice',
-    opts: [{ v: '참여', sub: '방파제로 갈게요', icon: IC.moon }, { v: '불참', sub: '숙소에서 쉴게요', icon: IC.home }] },
-  bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 경험', hint: '실력에 맞게 자리를 나눠요', type: 'choice', when: a => a.dusk === '참여', opts: EXP },
-  gear: { key: '장비', label: '장비', hint: '없으면 대여를 준비할게요', type: 'choice', when: a => a.dusk === '참여',
-    opts: [{ v: '루어대·채비 있음', sub: '다 챙겨가요' }, { v: '낚싯대만 있음', sub: '채비는 필요' }, { v: '없음, 대여 필요', sub: '빈손으로 가요' }] },
+  // 라벨은 화면 제목과 겹쳐서 숨기고(스크린리더·확인 화면용으로만) 카드 세로 배치. main: 장비 있는 사람 쪽을 조금 더 눈에 띄게
+  dusk: { key: '볼락낚시참여', label: '볼락 낚시', hideLabel: true, type: 'choice', layout: 'stack',
+    opts: [{ v: OWN_GEAR, sub: '루어대·릴 챙겨올게요', main: true }, { v: '장비는 없지만 구경할게요', sub: '옆에서 구경하고 얘기해요' }, { v: '이번엔 쉴게요' }] },
+  bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 경험', hint: '실력에 맞게 자리를 나눠요', type: 'choice', when: a => a.dusk === OWN_GEAR, opts: EXP },
   consent: { label: '약관', type: 'consent' },
 };
 
@@ -58,7 +56,7 @@ const SCREENS = [
   { name: '기본 정보', title: '기본 정보를 알려주세요', sub: '신청 확인과 보험 가입에 쓰여요', fields: ['name', 'gender', 'birth'] },
   { name: '연락', title: '연락받을 곳을 알려주세요', fields: ['phone', 'insta', 'region'] },
   { name: '참여', title: '어떻게 함께할지 알려주세요', fields: ['exp', 'way', 'carpool', 'drink', 'friend'] },
-  { name: '볼락', title: '해질녘 볼락 낚시,\n같이 할래요?', sub: '1일 차 저녁, 방파제에서 밤바다 낚시를 해요', fields: ['dusk', 'bolakExp', 'gear'] },
+  { name: '볼락', title: '밤 볼락 낚시,\n함께할래요?', sub: '선착순 소수 · 장비 대여 없어요', fields: ['dusk', 'bolakExp'] },
   { name: '동의', title: '마지막으로\n확인해 주세요', fields: ['consent'] },
 ];
 const INPUTS = new Set(['text', 'tel', 'insta']);
@@ -107,8 +105,12 @@ function save() {
 // 예전 저장본은 at이 질문 id('phone' 등) → 그 질문이 있는 화면으로
 // 복수 선택 항목: 예전 단일 문자열 → 배열, 목록에 없는 값은 버리고 옵션 순서로
 const multiVal = (f, v) => f.opts.map(o => o.v).filter(x => (Array.isArray(v) ? v : [v]).includes(x));
+// 볼락: 예전 참여/불참 + 장비 → 새 카드 문구 (경험은 prune()이 정리)
 function restore(a) {
   for (const id in FIELDS) if (FIELDS[id].multi && id in a) a[id] = multiVal(FIELDS[id], a[id]);
+  if (a.dusk === '불참') a.dusk = '이번엔 쉴게요';
+  else if (a.dusk === '참여') a.dusk = a.gear === '없음, 대여 필요' ? '장비는 없지만 구경할게요' : OWN_GEAR;
+  delete a.gear;
   return a;
 }
 function resolveAt(at) {
@@ -294,7 +296,7 @@ function renderScreen(i) {
     box.className = 'f';
     box.dataset.f = id;
     const tag = INPUTS.has(f.type) ? `label for="i-${id}"` : 'div';
-    box.innerHTML = `${f.type === 'consent' ? '' : `<${tag} class="f-label" id="l-${id}">${esc(f.label)}${f.hint ? ` <small>${esc(f.hint)}</small>` : ''}</${tag.split(' ')[0]}>`}
+    box.innerHTML = `${f.type === 'consent' ? '' : `<${tag} class="f-label${f.hideLabel ? ' sr' : ''}" id="l-${id}">${esc(f.label)}${f.hint ? ` <small>${esc(f.hint)}</small>` : ''}</${tag.split(' ')[0]}>`}
       <div class="ctl"></div><p class="err" id="e-${id}" aria-live="polite"></p>`;
     ctl[id] = CTRL[f.type](box.querySelector('.ctl'), id, f);
     if (f.when) {
@@ -321,7 +323,7 @@ const CTRL = {
     slot.innerHTML = `
       <div class="opts ${lay}" role="${f.multi ? 'group' : 'radiogroup'}" aria-labelledby="l-${id}" aria-describedby="e-${id}" style="--n:${f.opts.length}">
         ${f.opts.map((o, i) => `
-          <button class="opt" type="button" role="${f.multi ? 'checkbox' : 'radio'}" aria-checked="${f.multi ? !!val?.includes(o.v) : o.v === val}" tabindex="${f.multi || (val ? o.v === val : i === 0) ? 0 : -1}" data-v="${esc(o.v)}">
+          <button class="opt${o.main ? ' main' : ''}" type="button" role="${f.multi ? 'checkbox' : 'radio'}" aria-checked="${f.multi ? !!val?.includes(o.v) : o.v === val}" tabindex="${f.multi || (val ? o.v === val : i === 0) ? 0 : -1}" data-v="${esc(o.v)}">
             ${f.multi ? `<span class="tick">${ICON_CHECK}</span>` : ''}${o.icon ? `<span class="ic" aria-hidden="true">${o.icon}</span>` : ''}<b>${esc(o.v)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}
           </button>`).join('')}
       </div>`;
@@ -589,7 +591,7 @@ function payload() {
     이름: g('name'), 성별: g('gender'), 출생연도: g('birth'), 연락처: g('phone'), 인스타: g('insta'), 지역: g('region'),
     낚시경험: g('exp'), 오는방법: display('way'), 카풀가능인원: visible('carpool') ? people(g('carpool')) : '',
     음주: display('drink'), 같이신청한친구: g('friend'),
-    볼락낚시참여: g('dusk'), 볼락낚시경험: g('bolakExp'), 장비: g('gear'),
+    볼락낚시참여: g('dusk'), 볼락낚시경험: g('bolakExp'), 장비: A.dusk === OWN_GEAR ? '있음' : '',
     개인정보동의: c.privacy ? 'Y' : 'N', 촬영동의: c.photo ? 'Y' : 'N', 입금환불확인: c.pay ? 'Y' : 'N',
     제출시각: new Date().toISOString(), userAgent: navigator.userAgent, website: $('#hp').value,
   };
