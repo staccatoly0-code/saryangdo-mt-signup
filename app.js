@@ -46,9 +46,9 @@ const FIELDS = {
   drink: { key: '음주', label: '음주·주량', hint: '장보기 참고용, 강요는 없어요', type: 'choice', layout: 'grid',
     opts: [{ v: '안 마심', sub: '음료로 함께할게요' }, { v: '조금', sub: '소주 반 병 이하' }, { v: '적당히', sub: '소주 1병 내외' }, { v: '잘 마심', sub: '2병 이상' }] },
   friend: { key: '같이신청한친구', label: '같이 신청한 친구', hint: '선택 · 방이나 조를 붙여드려요', type: 'text', optional: true, ph: '예) 김바다, 이볼락' },
-  // 라벨은 화면 제목과 겹쳐서 숨기고(스크린리더·확인 화면용으로만) 카드 세로 배치. main: 장비 있는 사람 쪽을 조금 더 눈에 띄게
+  // 라벨은 화면 제목과 겹쳐서 숨기고(스크린리더·확인 화면용으로만) 카드 세로 배치. main: 장비 있는 사람 쪽을 조금 더 눈에 띄게. t: 보이는 문구(저장값 v는 그대로)
   dusk: { key: '볼락낚시참여', label: '볼락 낚시', hideLabel: true, type: 'choice', layout: 'stack',
-    opts: [{ v: OWN_GEAR, sub: '루어대·릴 챙겨올게요', main: true }, { v: '장비는 없지만 구경할게요', sub: '옆에서 구경하고 얘기해요' }, { v: '이번엔 쉴게요', sub: '숙소에서 레크 해요' }] },
+    opts: [{ v: OWN_GEAR, t: '내 장비로 낚시할게요!', sub: '루어대·릴 챙겨올게요', main: true }, { v: '장비는 없지만 구경할게요', t: '장비는 없지만 구경할게요!', sub: '옆에서 구경하고 얘기해요' }, { v: '이번엔 쉴게요', t: '숙소에서 레크레이션 할래용!' }] },
   bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 실력은요?', rvLabel: '볼락 낚시 실력', type: 'choice', layout: 'grid', when: a => a.dusk === OWN_GEAR, opts: SKILL },
   consent: { label: '약관', type: 'consent' },
 };
@@ -333,7 +333,7 @@ const CTRL = {
       <div class="opts ${lay}" role="${f.multi ? 'group' : 'radiogroup'}" aria-labelledby="l-${id}" aria-describedby="e-${id}" style="--n:${f.opts.length}">
         ${f.opts.map((o, i) => `
           <button class="opt${o.main ? ' main' : ''}" type="button" role="${f.multi ? 'checkbox' : 'radio'}" aria-checked="${f.multi ? !!val?.includes(o.v) : o.v === val}" tabindex="${f.multi || (val ? o.v === val : i === 0) ? 0 : -1}" data-v="${esc(o.v)}">
-            ${f.multi ? `<span class="tick">${ICON_CHECK}</span>` : ''}${o.icon ? `<span class="ic" aria-hidden="true">${o.icon}</span>` : ''}<b>${esc(o.v)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}
+            ${f.multi ? `<span class="tick">${ICON_CHECK}</span>` : ''}${o.icon ? `<span class="ic" aria-hidden="true">${o.icon}</span>` : ''}<b>${esc(o.t || o.v)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}
           </button>`).join('')}
       </div>`;
     const opts = [...slot.querySelectorAll('.opt')];
@@ -516,6 +516,7 @@ function display(id) {
   if (id === 'friend') return v || '없음';
   if (id === 'way') return (v || []).join(', ');
   if (id === 'drink') return { 조금: '조금 (소주 반 병 이하)', 적당히: '적당히 (소주 1병 내외)', '잘 마심': '잘 마심 (2병 이상)' }[v] || v;
+  if (id === 'dusk') { const o = FIELDS.dusk.opts.find(o => o.v === v); return o ? o.t || o.v : v ?? ''; }
   return v ?? '';
 }
 
