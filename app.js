@@ -523,11 +523,8 @@ function display(id) {
 /* ---------- 입력 내용 확인 ---------- */
 function renderReview() {
   setBar('제출하기', '이전');
-  const c = A.consent || {};
   const row = (f, k, v) => `<div data-f="${f}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
-  const rows = sc => sc.fields[0] === 'consent'
-    ? row('consent', '개인정보 동의', c.privacy ? '동의함' : '동의 안 함') + row('consent', '촬영 동의', c.photo ? '동의함' : '동의 안 함') + row('consent', '입금·환불 확인', c.pay ? '확인함' : '확인 안 함')
-    : sc.fields.filter(visible).map(id => row(id, FIELDS[id].rvLabel || FIELDS[id].label, display(id))).join('');
+  const rows = sc => sc.fields.filter(visible).map(id => row(id, FIELDS[id].rvLabel || FIELDS[id].label, display(id))).join('');
   const el = document.createElement('section');
   el.className = 'review';
   el.setAttribute('aria-labelledby', 'h-review');
@@ -535,7 +532,7 @@ function renderReview() {
     <h1 class="q-title" id="h-review" tabindex="-1">입력 내용을\n확인해 주세요</h1>
     <p class="q-sub">고칠 곳이 있으면 수정을 눌러주세요</p>
     <div class="q-body rv">
-      ${SCREENS.map((sc, i) => `
+      ${SCREENS.map((sc, i) => sc.fields[0] === 'consent' ? '' : `
         <article class="rv-card" data-screen="${esc(sc.name)}" data-i="${i}" style="--d:${i}">
           <header><h2>${esc(sc.name)}</h2><button class="rv-edit" type="button" aria-label="${esc(sc.name)} 수정">수정</button></header>
           <dl>${rows(sc)}</dl>
