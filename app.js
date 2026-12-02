@@ -48,7 +48,7 @@ const FIELDS = {
   friend: { key: '같이신청한친구', label: '같이 신청한 친구', hint: '선택 · 방이나 조를 붙여드려요', type: 'text', optional: true, ph: '예) 김바다, 이볼락' },
   // 라벨은 화면 제목과 겹쳐서 숨기고(스크린리더·확인 화면용으로만) 카드 세로 배치. main: 장비 있는 사람 쪽을 조금 더 눈에 띄게
   dusk: { key: '볼락낚시참여', label: '볼락 낚시', hideLabel: true, type: 'choice', layout: 'stack',
-    opts: [{ v: OWN_GEAR, sub: '루어대·릴 챙겨올게요', main: true }, { v: '장비는 없지만 구경할게요', sub: '옆에서 구경하고 얘기해요' }, { v: '이번엔 쉴게요', sub: '숙소에서 레크리에이션해요' }] },
+    opts: [{ v: OWN_GEAR, sub: '루어대·릴 챙겨올게요', main: true }, { v: '장비는 없지만 구경할게요', sub: '옆에서 구경하고 얘기해요' }, { v: '이번엔 쉴게요', sub: '숙소에서 레크 해요' }] },
   bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 실력은요?', rvLabel: '볼락 낚시 실력', type: 'choice', layout: 'grid', when: a => a.dusk === OWN_GEAR, opts: SKILL },
   consent: { label: '약관', type: 'consent' },
 };
@@ -57,7 +57,7 @@ const SCREENS = [
   { name: '기본 정보', title: '기본 정보를 알려주세요', sub: '신청 확인과 보험 가입에 쓰여요', fields: ['name', 'gender', 'birth'] },
   { name: '연락', title: '연락받을 곳을 알려주세요', fields: ['phone', 'insta', 'region'] },
   { name: '참여', title: '어떻게 함께할지 알려주세요', fields: ['way', 'carpool', 'drink', 'friend'] },
-  { name: '볼락', title: '밤 볼락 낚시,\n함께할래요?', sub: '볼락 낚시는 장비대여가 불가합니다!', fields: ['dusk', 'bolakExp'] },
+  { name: '볼락', title: '밤에 볼락 낚시 하실 분?', sub: '볼락 낚시는 장비대여가 불가합니다!', fields: ['dusk', 'bolakExp'] },
   { name: '동의', title: '마지막으로\n확인해 주세요', fields: ['consent'] },
 ];
 const INPUTS = new Set(['text', 'tel', 'insta']);
