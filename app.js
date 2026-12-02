@@ -18,11 +18,13 @@ const IC = {
   bus: svg('<rect x="5" y="4" width="14" height="13" rx="2.5"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M7.5 17v2.5M16.5 17v2.5"/>'),
   pool: svg('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14a5.5 5.5 0 0 1 3 5"/>'),
 };
-const EXP = [
-  { v: '처음', sub: '처음 잡아봐요', icon: level(1) },
-  { v: '몇 번 해봄', sub: '해본 적 있어요', icon: level(2) },
-  { v: '자주 함', sub: '혼자 채비해요', icon: level(3) },
+const SKILL = [
+  { v: '처음이에요', icon: level(1) },
+  { v: '몇 번 해봤어요', icon: level(2) },
+  { v: '혼자서도 잘 잡아요', icon: level(3) },
+  { v: '고수예요', icon: level(3) },
 ];
+const SKILL_FROM = { '처음': '처음이에요', '몇 번 해봄': '몇 번 해봤어요', '자주 함': '혼자서도 잘 잡아요' };
 
 const OWN_GEAR = '내 장비로 낚시할게요';
 // when: 조건부 항목. 조건이 꺼지면 접히고 답도 지워져요. A의 키(=필드 id)와 key(전송 키)는 예전과 같아요.
@@ -36,7 +38,6 @@ const FIELDS = {
     check: v => !v ? '인스타 아이디를 알려주세요' : /^[A-Za-z0-9._]{1,30}$/.test(v) ? '' : '영문, 숫자, 마침표(.), 밑줄(_)만 쓸 수 있어요' },
   region: { key: '지역', label: '사는 지역', hint: '카풀 매칭에 참고해요', type: 'text', ph: '예: 부산 해운대구', ac: 'address-level2', max: 30,
     check: v => (v ? '' : '사는 지역을 적어주세요') },
-  exp: { key: '낚시경험', label: '낚시 경험', hint: '처음이어도 괜찮아요', type: 'choice', opts: EXP },
   way: { key: '오는방법', label: '오는 방법', hint: '여러 개 골라도 돼요 · 1/2(토) 10:30 가오치항 집결', type: 'choice', multi: true,
     err: '오는 방법을 하나 이상 골라주세요',
     opts: [{ v: '자차', sub: '직접 운전', icon: IC.car }, { v: '대중교통', sub: '버스·기차', icon: IC.bus }, { v: '카풀 희망', sub: '태워주세요', icon: IC.pool }] },
@@ -48,15 +49,15 @@ const FIELDS = {
   // 라벨은 화면 제목과 겹쳐서 숨기고(스크린리더·확인 화면용으로만) 카드 세로 배치. main: 장비 있는 사람 쪽을 조금 더 눈에 띄게
   dusk: { key: '볼락낚시참여', label: '볼락 낚시', hideLabel: true, type: 'choice', layout: 'stack',
     opts: [{ v: OWN_GEAR, sub: '루어대·릴 챙겨올게요', main: true }, { v: '장비는 없지만 구경할게요', sub: '옆에서 구경하고 얘기해요' }, { v: '이번엔 쉴게요' }] },
-  bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 경험', hint: '실력에 맞게 자리를 나눠요', type: 'choice', when: a => a.dusk === OWN_GEAR, opts: EXP },
+  bolakExp: { key: '볼락낚시경험', label: '볼락 낚시 실력은요?', type: 'choice', layout: 'grid', when: a => a.dusk === OWN_GEAR, opts: SKILL },
   consent: { label: '약관', type: 'consent' },
 };
 
 const SCREENS = [
   { name: '기본 정보', title: '기본 정보를 알려주세요', sub: '신청 확인과 보험 가입에 쓰여요', fields: ['name', 'gender', 'birth'] },
   { name: '연락', title: '연락받을 곳을 알려주세요', fields: ['phone', 'insta', 'region'] },
-  { name: '참여', title: '어떻게 함께할지 알려주세요', fields: ['exp', 'way', 'carpool', 'drink', 'friend'] },
-  { name: '볼락', title: '밤 볼락 낚시,\n함께할래요?', sub: '선착순 소수 · 장비 대여 없어요', fields: ['dusk', 'bolakExp'] },
+  { name: '참여', title: '어떻게 함께할지 알려주세요', fields: ['way', 'carpool', 'drink', 'friend'] },
+  { name: '볼락', title: '밤 볼락 낚시,\n함께할래요?', sub: '볼락 낚시는 장비대여가 불가합니다!', fields: ['dusk', 'bolakExp'] },
   { name: '동의', title: '마지막으로\n확인해 주세요', fields: ['consent'] },
 ];
 const INPUTS = new Set(['text', 'tel', 'insta']);
@@ -111,6 +112,9 @@ function restore(a) {
   if (a.dusk === '불참') a.dusk = '이번엔 쉴게요';
   else if (a.dusk === '참여') a.dusk = a.gear === '없음, 대여 필요' ? '장비는 없지만 구경할게요' : OWN_GEAR;
   delete a.gear;
+  if (a.bolakExp in SKILL_FROM) a.bolakExp = SKILL_FROM[a.bolakExp];
+  else if (a.dusk === OWN_GEAR && a.exp in SKILL_FROM && !a.bolakExp) a.bolakExp = SKILL_FROM[a.exp];
+  delete a.exp;
   return a;
 }
 function resolveAt(at) {
@@ -589,7 +593,7 @@ function payload() {
   const c = A.consent || {};
   return {
     이름: g('name'), 성별: g('gender'), 출생연도: g('birth'), 연락처: g('phone'), 인스타: g('insta'), 지역: g('region'),
-    낚시경험: g('exp'), 오는방법: display('way'), 카풀가능인원: visible('carpool') ? people(g('carpool')) : '',
+    낚시경험: g('bolakExp'), 오는방법: display('way'), 카풀가능인원: visible('carpool') ? people(g('carpool')) : '',
     음주: display('drink'), 같이신청한친구: g('friend'),
     볼락낚시참여: g('dusk'), 볼락낚시경험: g('bolakExp'), 장비: A.dusk === OWN_GEAR ? '있음' : '',
     개인정보동의: c.privacy ? 'Y' : 'N', 촬영동의: c.photo ? 'Y' : 'N', 입금환불확인: c.pay ? 'Y' : 'N',
