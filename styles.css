@@ -244,18 +244,19 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 /* ---------- 입력 내용 확인 ---------- */
 .rv { display: grid; gap: 12px; }
 .rv-card {
-  padding: 0 16px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+  padding: 4px 18px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
   animation: rise .45s var(--ease) both; animation-delay: calc(var(--d) * 50ms);
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-.rv-card header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.rv-card h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
-.rv-edit { height: 44px; margin-right: -10px; padding: 0 10px; border: 0; background: none; color: var(--accent); font-size: 14px; font-weight: 600; }
+.rv-card header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.rv-card h2 { margin: 0; min-width: 0; font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -.01em; }
+.rv-edit { flex: none; height: 44px; margin-right: -4px; padding: 0 4px 0 12px; border: 0; background: none; color: var(--accent); font-size: 14px; font-weight: 600; }
 .rv-edit:hover { color: var(--accent-2); }
 .rv-card dl { margin: 0; }
-.rv-card dl div { display: flex; gap: 12px; padding: 11px 0; border-top: 1px solid var(--hair); }
-.rv-card dt { flex: none; width: 100px; color: var(--muted); font-size: 15px; }
-.rv-card dd { flex: 1; margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.rv-card dl div { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
+.rv-card dl div:last-child { padding-bottom: 0; }
+.rv-card dt { flex: none; width: 104px; color: var(--muted); font-size: 13px; line-height: 1.4; word-break: keep-all; }
+.rv-card dd { flex: 1; min-width: 0; margin: 0; color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; word-break: keep-all; font-variant-numeric: tabular-nums; }
 
 /* ---------- 인트로 ---------- */
 .intro { display: flex; flex-direction: column; padding-top: 56px; }
