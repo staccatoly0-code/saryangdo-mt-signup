@@ -567,7 +567,7 @@ function renderIntro() {
       <div><dt>집결</dt><dd>1/2(토) 오전 10:30 · 가오치항<small>각자 이동, 카풀은 매칭해 드려요</small></dd></div>
       <div><dt>신청 기간</dt><dd>12/1 – 12/19</dd></div>
     </dl>
-    <p class="intro-note">2분 정도 걸려요. 작성 중인 내용은 자동 저장됩니다.</p>`;
+    <p class="intro-note">1분이면 끝나요. 작성 중인 내용은 자동 저장돼요.</p>`;
   return { el, read: () => null, focus: () => el.querySelector('h1').focus({ preventScroll: true }) };
 }
 
