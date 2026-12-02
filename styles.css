@@ -28,7 +28,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); }
+html, body { margin: 0; height: 100%; background: var(--bg); touch-action: manipulation; } /* +/− 연타 때 iOS 더블탭 확대 방지 (핀치 확대는 그대로) */
 body { overflow: hidden; height: 100dvh; word-break: keep-all; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }

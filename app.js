@@ -136,11 +136,12 @@ const screenErrs = i => SCREENS[i].fields.map(id => [id, errOf(id)]).filter(e =>
 
 // 단일 선택을 눌러 화면이 다 채워지면 300ms 뒤 다음으로. 화면에 단일 선택·동의만 있을 때만
 // (입력칸·휠·스테퍼·복수 선택·선택 입력이 있는 화면은 직접 다음). 새 탭·화면 이동 시 취소.
+// 방금 답한 항목이 화면의 마지막 항목일 때만: 볼락 첫 카드는 실력을 이미 골랐어도 넘어가지 않아요.
 let auto = 0;
 const onlyChoices = i => SCREENS[i].fields.filter(visible).every(id => FIELDS[id].type === 'consent' || (FIELDS[id].type === 'choice' && !FIELDS[id].multi));
-function autoNext() {
+function autoNext(id) {
   const v = view, i = cur;
-  if (typeof i !== 'number' || !onlyChoices(i) || screenErrs(i).length) return;
+  if (typeof i !== 'number' || !onlyChoices(i) || screenErrs(i).length || SCREENS[i].fields.filter(visible).pop() !== id) return;
   auto = setTimeout(() => { if (view === v && !busy) next(); }, 300);
 }
 
@@ -241,6 +242,7 @@ function fail(errs) {
     const box = boxOf(id);
     box.classList.add('bad');
     box.querySelector('.err').textContent = msg;
+    box.querySelector('input.ti')?.setAttribute('aria-invalid', 'true');
   }
   const [id] = errs[0], first = boxOf(id);
   reveal(first);
@@ -249,7 +251,7 @@ function fail(errs) {
 }
 function clearErr(id) {
   const box = view && view.ctl && boxOf(id);
-  if (box) { box.classList.remove('bad'); box.querySelector('.err').textContent = ''; }
+  if (box) { box.classList.remove('bad'); box.querySelector('.err').textContent = ''; box.querySelector('input.ti')?.removeAttribute('aria-invalid'); }
   bar.msg.textContent = '';
 }
 
@@ -322,7 +324,7 @@ const CTRL = {
   text: (slot, id, f) => inputCtl(slot, id, v => v, v => v.trim(),
     `<input class="ti" id="i-${id}" type="text" maxlength="${f.max || 40}" placeholder="${esc(f.ph)}" autocomplete="${f.ac || 'off'}" enterkeyhint="next" aria-describedby="e-${id}">`),
   tel: (slot, id, f) => inputCtl(slot, id, formatPhone, v => v,
-    `<input class="ti" id="i-${id}" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="${esc(f.ph)}" enterkeyhint="next" aria-describedby="e-${id}">`),
+    `<input class="ti" id="i-${id}" type="tel" inputmode="numeric" autocomplete="tel" maxlength="17" placeholder="${esc(f.ph)}" enterkeyhint="next" aria-describedby="e-${id}">`),
   insta: (slot, id, f) => inputCtl(slot, id, v => v.replace(/^@+/, '').replace(/\s/g, ''), v => v,
     `<span class="prefix" aria-hidden="true">@</span><input class="ti" id="i-${id}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="31" placeholder="${esc(f.ph)}" enterkeyhint="next" aria-describedby="e-${id}">`),
   choice(slot, id, f) {
@@ -356,7 +358,7 @@ const CTRL = {
     group.addEventListener('click', e => {
       const c = e.target.closest('.opt');
       if (!c) return;
-      A[id] = c.dataset.v; mark(A[id]); changed(id); autoNext();
+      A[id] = c.dataset.v; mark(A[id]); changed(id); autoNext(id);
     });
     group.addEventListener('keydown', e => {
       const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -473,7 +475,7 @@ const CTRL = {
     const boxes = [...slot.querySelectorAll('[data-k]')];
     const sync = () => { all.checked = boxes.every(b => b.checked); };
     const set = () => { A[id] = { ...c }; sync(); changed(id); };
-    all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; c[b.dataset.k] = all.checked; }); set(); autoNext(); });
+    all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; c[b.dataset.k] = all.checked; }); set(); autoNext(id); });
     boxes.forEach(b => b.addEventListener('change', () => { c[b.dataset.k] = b.checked; set(); }));
     slot.querySelectorAll('.more').forEach(b => b.addEventListener('click', () => {
       const open = b.getAttribute('aria-expanded') !== 'true';
@@ -497,8 +499,9 @@ function inputCtl(slot, id, fmt, out, html) {
   return { focus: () => input.focus({ preventScroll: true }) };
 }
 
+// 자동완성·붙여넣기의 +82 10-… 은 010-… 으로
 function formatPhone(v) {
-  const d = v.replace(/\D/g, '').slice(0, 11);
+  const d = v.replace(/\D/g, '').replace(/^82(?=1)/, '0').slice(0, 11);
   return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
 }
 
@@ -701,6 +704,7 @@ function start(fresh) {
     if (s) { at = resolveAt(s.at); editing = !!s.editing && at !== 'review'; }
   }
   if (!armed) { history.pushState({ form: 1 }, ''); armed = true; }
+  if (at === 'review') return toReview(); // 예전 저장본에 빈 항목이 있으면 그 화면으로
   show(at, 1);
 }
 
@@ -715,7 +719,7 @@ addEventListener('popstate', () => {
   if (cur !== 'intro') { history.pushState({ form: 1 }, ''); armed = true; }
 });
 
-$('#closeBtn').addEventListener('click', () => $('#closeDialog').showModal());
+$('#closeBtn').addEventListener('click', () => { clearTimeout(auto); $('#closeDialog').showModal(); });
 $('#closeDialog').addEventListener('click', e => {
   const dlg = e.currentTarget;
   if (e.target === dlg) return dlg.close(); // 바깥 클릭
