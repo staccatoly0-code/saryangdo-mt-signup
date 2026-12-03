@@ -282,11 +282,9 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .done .q-title { margin-top: 24px; font-size: 32px; letter-spacing: -.03em; }
 .done .q-sub { font-size: 16px; }
-.next-steps { margin: 40px 0 0; border-top: 1px solid var(--line); }
-.next-steps div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; font-size: 15px; border-bottom: 1px solid var(--hair); }
-.next-steps dt { color: var(--muted); flex: none; }
-.next-steps dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
 .done-msg { margin-top: 24px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.done-msg + .done-msg { margin-top: 12px; }
+.intro-note a, .done-msg a { color: var(--accent); }
 
 /* ---------- 하단 바 ---------- */
 .bar {

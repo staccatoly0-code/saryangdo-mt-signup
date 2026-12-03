@@ -31,10 +31,10 @@ const OWN_GEAR = '내 장비로 낚시할게요';
 const FIELDS = {
   name: { key: '이름', label: '이름', type: 'text', ph: '이름', ac: 'name', check: v => (v ? '' : '이름을 알려주세요') },
   gender: { key: '성별', label: '성별', hint: '보험 가입·방 배정용', type: 'choice', opts: [{ v: '남성' }, { v: '여성' }] },
-  birth: { key: '출생연도', label: '출생연도', type: 'wheel', min: 1960, max: 2008, def: 2002 },
+  birth: { key: '출생연도', label: '출생연도', type: 'wheel', min: 1998, max: 2007, err: '출생연도를 골라주세요' },
   phone: { key: '연락처', label: '연락처', hint: '입금 안내를 문자로 보내드려요', type: 'tel', ph: '010-0000-0000',
     check: v => !v ? '연락처를 알려주세요' : !v.startsWith('010') ? '010으로 시작하는 번호를 입력해 주세요' : /^010-\d{4}-\d{4}$/.test(v) ? '' : '번호 11자리를 모두 입력해 주세요' },
-  insta: { key: '인스타', label: '인스타 아이디', hint: '단톡방 초대·사진 공유용', type: 'insta', ph: 'instagram_id',
+  insta: { key: '인스타', label: '인스타 아이디', hint: '선정 안내는 인스타 DM으로 보내드려요', type: 'insta', ph: 'instagram_id',
     check: v => !v ? '인스타 아이디를 알려주세요' : /^[A-Za-z0-9._]{1,30}$/.test(v) ? '' : '영문, 숫자, 마침표(.), 밑줄(_)만 쓸 수 있어요' },
   region: { key: '지역', label: '사는 지역', hint: '카풀 매칭에 참고해요', type: 'text', ph: '예: 부산 해운대구', ac: 'address-level2', max: 30,
     check: v => (v ? '' : '사는 지역을 적어주세요') },
@@ -115,6 +115,8 @@ function restore(a) {
   if (a.bolakExp in SKILL_FROM) a.bolakExp = SKILL_FROM[a.bolakExp];
   else if (a.dusk === OWN_GEAR && a.exp in SKILL_FROM && !a.bolakExp) a.bolakExp = SKILL_FROM[a.exp];
   delete a.exp;
+  // 연령 제한 전 저장본의 범위 밖 출생연도는 지우고 다시 고르게
+  if (!(a.birth >= FIELDS.birth.min && a.birth <= FIELDS.birth.max)) delete a.birth;
   return a;
 }
 function resolveAt(at) {
@@ -370,16 +372,16 @@ const CTRL = {
     return { focus: () => (opts.find(c => c.tabIndex === 0) || opts[0]).focus({ preventScroll: true }), reset: () => mark(undefined) };
   },
   wheel(slot, id, f) {
-    const years = [];
+    const years = [undefined]; // 맨 위는 '선택': 직접 고르기 전에는 값을 넣지 않아요
     for (let y = f.max; y >= f.min; y--) years.push(y);
     slot.innerHTML = `
       <div class="wheel" role="spinbutton" tabindex="0" aria-labelledby="l-${id}" aria-valuemin="${f.min}" aria-valuemax="${f.max}">
-        <div class="wheel-list">${years.map(y => `<div class="wheel-item" data-v="${y}" aria-hidden="true">${y}</div>`).join('')}</div>
+        <div class="wheel-list">${years.map(y => `<div class="wheel-item" data-v="${y ?? ''}" aria-hidden="true">${y ?? '선택'}</div>`).join('')}</div>
       </div>`;
     const wheel = slot.querySelector('.wheel'), list = slot.querySelector('.wheel-list');
     const items = [...list.children];
     const H = 44;
-    let idx = Math.max(0, years.indexOf(A[id] || f.def));
+    let idx = Math.max(0, years.indexOf(A[id]));
     let raf = 0;
     const paint = () => {
       raf = 0;
@@ -392,9 +394,9 @@ const CTRL = {
         it.classList.toggle('on', i === idx);
       });
       const y = years[idx];
-      wheel.setAttribute('aria-valuenow', y);
-      wheel.setAttribute('aria-valuetext', `${y}년`);
-      if (A[id] !== y) { A[id] = y; changed(id); }
+      if (y) wheel.setAttribute('aria-valuenow', y); else wheel.removeAttribute('aria-valuenow');
+      wheel.setAttribute('aria-valuetext', y ? `${y}년` : '선택 안 함');
+      if (A[id] !== y) { if (y) A[id] = y; else delete A[id]; changed(id); }
     };
     const go = (i, smooth = true) => list.scrollTo({ top: Math.max(0, Math.min(years.length - 1, i)) * H, behavior: smooth && !reduced ? 'smooth' : 'auto' });
     list.addEventListener('scroll', () => { raf ||= requestAnimationFrame(paint); }, { passive: true });
@@ -561,15 +563,17 @@ function renderIntro() {
     <p class="poster-date"><b>2027. 1. 2 토 – 1. 3 일</b> · 1박 2일</p>
     <dl class="facts">
       <div><dt>장소</dt><dd>사량도<small>경남 통영</small></dd></div>
-      <div><dt>모집</dt><dd>40명</dd></div>
+      <div><dt>모집</dt><dd>40명 · 20~28세</dd></div>
       <div><dt>집결</dt><dd>1/2(토) 오전 10:30 · 가오치항<small>각자 이동, 카풀은 매칭해 드려요</small></dd></div>
       <div><dt>신청 기간</dt><dd>12/1 – 12/19</dd></div>
     </dl>
-    <p class="intro-note">1분이면 끝나요. 작성 중인 내용은 자동 저장돼요.</p>`;
+    <p class="intro-note">1분이면 끝나요. 작성 중인 내용은 자동 저장돼요.</p>
+    <p class="intro-note">${ASK}</p>`;
   return { el, read: () => null, focus: () => el.querySelector('h1').focus({ preventScroll: true }) };
 }
 
-let doneName = '';
+const IG = id => `<a href="https://www.instagram.com/${id}/" target="_blank" rel="noopener noreferrer">`;
+const ASK = `문의는 ${IG('waterfield.mag')}인스타 DM</a>으로`;
 function renderDone() {
   setBar('', '');
   const el = document.createElement('section');
@@ -578,14 +582,9 @@ function renderDone() {
   el.innerHTML = `
     <div class="done-badge" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><path d="M19 28.5l6 6 12-13"/></svg></div>
     <h1 class="q-title" id="h-done" tabindex="-1">신청이 접수됐어요</h1>
-    <p class="q-sub">${esc(doneName)}님, 사량도 밤바다에서 만나요</p>
-    <dl class="next-steps">
-      <div><dt>참가비</dt><dd>${esc(CONFIG.FEE)}</dd></div>
-      <div><dt>입금 계좌</dt><dd>${esc(CONFIG.ACCOUNT)}</dd></div>
-      <div><dt>입금자명</dt><dd>${esc(doneName)}</dd></div>
-      <div><dt>집결</dt><dd>${esc(CONFIG.MEET)}</dd></div>
-    </dl>
-    <p class="done-msg">입금 안내는 문자로 보내드려요.<br>궁금한 점은 단톡방에서 편하게 물어봐 주세요.</p>`;
+    <p class="done-msg">12월 26일 중으로 선정된 분들께만 개인 DM을 보내드려요.</p>
+    <p class="done-msg">⚠️ ${IG('urud_6o2')}@urud_6o2</a> ${IG('waterfield.mag')}@waterfield.mag</a> 계정을 꼭 팔로우해 주세요. 팔로우하지 않으면 초대장이 메시지 요청함으로 넘어가서 확인하기 어려울 수 있어요!</p>
+    <p class="done-msg">${ASK}</p>`;
   setTimeout(celebrate, 250);
   return { el, read: () => null, focus: () => el.querySelector('h1').focus({ preventScroll: true }) };
 }
@@ -625,7 +624,6 @@ async function submit() {
       const j = await res.json().catch(() => null);
       if (j && j.ok === false) throw new Error(j.error || 'rejected');
     }
-    doneName = data.이름;
     A = {}; editing = false;
     try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch {}
     busy = false;
