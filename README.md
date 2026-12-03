@@ -1,4 +1,4 @@
-# 사량도 볼락 낚시 MT 참가 신청
+# 사량도 낚시 MT 참가 신청
 
 빌드 없는 정적 페이지 (HTML/CSS/바닐라 JS). Render 정적 사이트, publish path `./`.
 

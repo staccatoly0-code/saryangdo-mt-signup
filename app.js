@@ -559,7 +559,7 @@ function renderIntro() {
   el.setAttribute('aria-labelledby', 'h-intro');
   el.innerHTML = `
     <p class="eyebrow">2027 겨울 MT · 참가 신청</p>
-    <h1 class="poster-title" id="h-intro" tabindex="-1"><span class="big">사량도</span><span class="sub">볼락 낚시 MT</span></h1>
+    <h1 class="poster-title" id="h-intro" tabindex="-1"><span class="big">사량도</span><span class="sub">낚시 MT</span></h1>
     <p class="poster-date"><b>2027. 1. 2 토 – 1. 3 일</b> · 1박 2일</p>
     <dl class="facts">
       <div><dt>장소</dt><dd>사량도<small>경남 통영</small></dd></div>
