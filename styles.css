@@ -302,16 +302,21 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 @media (max-height: 760px) { .intro .scene { height: 140px; } }
 
 /* ---------- 완료 ---------- */
-.done { padding-top: 64px; }
-.done-badge { width: 56px; height: 56px; color: var(--accent); }
-.done-badge svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.done { display: flex; flex-direction: column; padding-top: 56px; }
+.done > * { flex: none; }
+.done-badge { width: 48px; height: 48px; color: var(--accent); }
+.done-badge svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .done-badge circle { stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw .7s var(--ease) .1s forwards; }
 .done-badge path { stroke-dasharray: 28; stroke-dashoffset: 28; animation: draw .4s var(--ease) .6s forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-.done .q-title { margin-top: 24px; font-size: 32px; letter-spacing: -.03em; }
-.done .q-sub { font-size: 16px; }
-.done-msg { margin-top: 24px; color: var(--muted); font-size: 15px; line-height: 1.65; }
-.done-msg + .done-msg { margin-top: 12px; }
+.done .q-title { margin-top: 20px; font-size: 30px; letter-spacing: -.03em; --d: 3; }
+.done-msg { margin: 12px 0 0; color: var(--text); font-size: 17px; line-height: 1.55; text-wrap: pretty; --d: 4; }
+.done-msg b { font-weight: 700; }
+/* 팔로우 안내: 놓치면 초대장을 못 보는 정보라 화면에서 가장 눈에 띄는 블록 */
+.done-msg.follow { margin-top: 28px; padding: 16px; font-size: 16px; line-height: 1.6; background: rgba(140, 203, 255, .08); border: 1px solid rgba(140, 203, 255, .45); border-radius: var(--r-card); --d: 6; }
+.done-msg.follow a { font-weight: 600; }
+.done-msg.ask { margin-top: 20px; color: var(--faint); font-size: 15px; --d: 7; }
+.done .scene { margin-top: auto; margin-bottom: -24px; padding-top: 32px; height: 232px; }
 .intro-note a, .done-msg a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: from-font; padding-block: 12px; } /* 세로 패딩: 줄 높이는 그대로, 터치 영역만 넓게 */
 
 /* ---------- 하단 바 ---------- */

@@ -600,9 +600,10 @@ function renderDone() {
   el.innerHTML = `
     <div class="done-badge" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/><path d="M19 28.5l6 6 12-13"/></svg></div>
     <h1 class="q-title" id="h-done" tabindex="-1">신청이 접수됐어요</h1>
-    <p class="done-msg">12월 26일 중으로 선정된 분들께만 개인 DM을 보내드려요.</p>
-    <p class="done-msg">⚠️ ${IG('urud_6o2')}@urud_6o2</a> ${IG('waterfield.mag')}@waterfield.mag</a> 계정을 꼭 팔로우해 주세요. 팔로우하지 않으면 초대장이 메시지 요청함으로 넘어가서 확인하기 어려울 수 있어요!</p>
-    <p class="done-msg">${ASK}</p>`;
+    <p class="done-msg"><b>12월 26일</b> 중으로 선정된 분들께만 개인 DM을 보내드려요.</p>
+    <p class="done-msg follow">⚠️ ${IG('urud_6o2')}@urud_6o2</a> ${IG('waterfield.mag')}@waterfield.mag</a> 계정을 꼭 팔로우해 주세요. 팔로우하지 않으면 초대장이 메시지 요청함으로 넘어가서 확인하기 어려울 수 있어요!</p>
+    <p class="done-msg ask">${ASK}</p>
+    ${SCENE}`;
   setTimeout(celebrate, 250);
   return { el, read: () => null, focus: () => el.querySelector('h1').focus({ preventScroll: true }) };
 }
