@@ -17,6 +17,9 @@ const IC = {
   car: svg('<path d="M4 12.5l1.8-4.2A2 2 0 0 1 7.6 7h8.8a2 2 0 0 1 1.8 1.3l1.8 4.2M4 12.5h16V17H4zM7 17v1.5M17 17v1.5"/>'),
   bus: svg('<rect x="5" y="4" width="14" height="13" rx="2.5"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M7.5 17v2.5M16.5 17v2.5"/>'),
   pool: svg('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14a5.5 5.5 0 0 1 3 5"/>'),
+  pin: svg('<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.25"/>'),
+  anchor: svg('<circle cx="12" cy="5.5" r="2"/><path d="M12 7.5V20M8.5 11h7M5 13.5a7 7 0 0 0 14 0"/>'),
+  cal: svg('<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
 };
 const SKILL = [
   { v: '처음이에요', icon: level(1) },
@@ -199,7 +202,6 @@ function show(id, dir = 1, field) {
   cur = id;
   view = id === 'intro' ? renderIntro() : id === 'done' ? renderDone() : id === 'review' ? renderReview() : renderScreen(id);
   updateHeader();
-  document.body.classList.toggle('in-form', isForm());
   mount(view.el, dir);
   refreshDim();
   if (isForm()) save(); // 인트로·완료 화면은 이어쓰기 위치를 덮어쓰지 않음
@@ -551,21 +553,37 @@ function renderReview() {
 }
 
 /* ---------- 인트로·완료 ---------- */
+// 밤바다 장면: 달, 사량도 윗섬·아랫섬과 사량대교, 불 켠 낚싯배. 글자 없이 그림만(스크린리더·inner_text에 안 잡히게).
+// 좁은 화면은 좌우가 잘리므로 중요한 것은 x 80~400 안에 둬요.
+const SCENE = `<div class="scene" aria-hidden="true"><svg viewBox="0 0 480 200" preserveAspectRatio="xMidYMax slice">
+  <g class="star"><circle cx="30" cy="24" r=".8" opacity=".4"/><circle cx="74" cy="58" r=".7" opacity=".3"/><circle cx="102" cy="18" r="1" opacity=".55"/><circle cx="128" cy="84" r=".7" opacity=".3"/><circle cx="160" cy="40" r=".9" opacity=".45"/><circle cx="196" cy="72" r=".6" opacity=".3"/><circle cx="222" cy="20" r="1.1" opacity=".6"/><circle cx="258" cy="52" r=".7" opacity=".35"/><circle cx="284" cy="90" r=".6" opacity=".25"/><circle cx="296" cy="14" r=".8" opacity=".4"/><circle cx="384" cy="82" r=".7" opacity=".3"/><circle cx="402" cy="30" r="1" opacity=".5"/><circle cx="440" cy="60" r=".8" opacity=".35"/><circle cx="462" cy="22" r=".7" opacity=".3"/></g>
+  <path class="moon" d="M330 26a17 17 0 1 0 16 22 13 13 0 0 1-16-22z"/>
+  <path class="far" d="M40 132c18-5 30-12 46-13 14-1 22 6 36 8 10 1 18 4 26 5zM396 132c10-4 18-9 30-9 10 0 18 5 30 9z"/>
+  <path class="bridge" d="M204 126h53M221 131v-17M240 131v-17M221 114l-10 12M221 114l9.5 12M240 114l-9.5 12M240 114l10 12"/>
+  <path class="isle" d="M92 132l14-6 10-9 7 2 9-12 6 3 8-11 7 5 6-4 9 9 8-2 10 10 9 3 12 8 10 4zM248 132l10-5 9-8 8 3 10-10 7 4 9-5 8 8 10 2 9 6 12 3 12 2z"/>
+  <path class="horizon" d="M0 132.5h480"/>
+  <path class="ripple" d="M96 142h22M236 140h28M52 150h16M204 152h18M284 149h14M388 145h24M110 172h14M226 168h20M398 164h16M60 184h10M252 188h14"/>
+  <path class="glint" d="M320 140h26M326 146h17M321 153h21M329 160h12M324 168h15M331 177h8M328 187h9"/>
+  <g class="boat"><path d="M138 156h34l-5 7h-24z"/><path d="M150 156v-6h10v6z"/><path d="M155 150v-9"/><path class="rod" d="M169 155l17-12v17"/></g>
+  <g class="lamp"><circle cx="155" cy="139.5" r="5" opacity=".16"/><circle cx="155" cy="139.5" r="1.8"/><path d="M151 168h8" opacity=".6"/><path d="M152.5 173h5" opacity=".4"/><path d="M154 179h3" opacity=".25"/><circle cx="84" cy="131" r="1" opacity=".7"/><circle cx="376" cy="131" r="1" opacity=".7"/></g>
+</svg></div>`;
+const factIc = k => `<span class="ic" aria-hidden="true">${IC[k]}</span>`;
 function renderIntro() {
   const saved = Object.keys(A).length > 0;
   setBar(saved ? '이어서 작성하기' : '시작하기', saved ? '처음부터' : '');
   const el = document.createElement('section');
-  el.className = 'intro';
+  el.className = view ? 'intro' : 'intro first'; // 등장 연출은 첫 로드에만
   el.setAttribute('aria-labelledby', 'h-intro');
   el.innerHTML = `
+    ${SCENE}
     <p class="eyebrow">2027 겨울 MT · 참가 신청</p>
     <h1 class="poster-title" id="h-intro" tabindex="-1"><span class="big">사량도</span><span class="sub">낚시 MT</span></h1>
     <p class="poster-date"><b>2027. 1. 2 토 – 1. 3 일</b> · 1박 2일</p>
     <dl class="facts">
-      <div><dt>장소</dt><dd>사량도<small>경남 통영</small></dd></div>
-      <div><dt>모집</dt><dd>40명 · 20~28세</dd></div>
-      <div><dt>집결</dt><dd>1/2(토) 오전 10:30 · 가오치항<small>각자 이동, 카풀은 매칭해 드려요</small></dd></div>
-      <div><dt>신청 기간</dt><dd>12/1 – 12/19</dd></div>
+      <div><dt>${factIc('pin')}장소</dt><dd>사량도<small>경남 통영</small></dd></div>
+      <div><dt>${factIc('pool')}모집</dt><dd>40명 · 20~28세</dd></div>
+      <div><dt>${factIc('anchor')}집결</dt><dd>1/2(토) 오전 10:30 · 가오치항<small>각자 이동, 카풀은 매칭해 드려요</small></dd></div>
+      <div><dt>${factIc('cal')}신청 기간</dt><dd>12/1 – 12/19</dd></div>
     </dl>
     <p class="intro-note">1분이면 끝나요. 작성 중인 내용은 자동 저장돼요.</p>
     <p class="intro-note">${ASK}</p>`;

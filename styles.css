@@ -15,6 +15,10 @@
   --inv-bg: #ffffff;
   --inv-text: #061229;
   --danger: #ff9e8f;
+  --moon: #dbe8ff;        /* 달·별·달빛 */
+  --isle: #14244b;        /* 사량도 실루엣 */
+  --isle-far: #0c1833;    /* 먼 섬 */
+  --lamp: #ffd08a;        /* 배의 불빛: 화면에서 하나뿐인 따뜻한 색 */
   --r-card: 12px;
   --r-btn: 14px;
   --ease: cubic-bezier(.22, .8, .24, 1);
@@ -43,16 +47,6 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
   position: fixed; inset: 0; pointer-events: none; overflow: hidden;
   background: linear-gradient(180deg, var(--bg) 0%, #08112a 62%, var(--bg-2) 100%);
 }
-.sky { position: absolute; top: 0; left: 50%; width: 520px; height: 320px; transform: translateX(-50%); transition: opacity .8s, transform .8s var(--ease); }
-.sky circle { fill: #cfe3ff; }
-.sky .moon { fill: none; stroke: #cfe3ff; stroke-width: 1.25; opacity: .5; }
-.horizon { position: absolute; left: 0; right: 0; bottom: 22%; height: 1px; background: linear-gradient(90deg, transparent, rgba(160, 205, 255, .16) 30%, rgba(160, 205, 255, .16) 70%, transparent); }
-.isle { position: absolute; bottom: 22%; left: 50%; width: 520px; height: 46px; transform: translateX(-50%); fill: rgba(150, 190, 240, .05); transition: opacity .8s; }
-.wave { position: absolute; left: 0; bottom: calc(22% - 34px); width: 200%; height: 34px; will-change: transform; animation: drift 40s linear infinite; }
-.wave path { fill: none; stroke: rgba(160, 205, 255, .07); stroke-width: 1; }
-@keyframes drift { to { transform: translateX(-50%); } }
-.in-form .sky { opacity: .3; transform: translate(-50%, -110px); }
-.in-form .isle { opacity: .5; }
 
 /* ---------- 레이아웃 ---------- */
 .app {
@@ -95,9 +89,10 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .screen.from-left { transform: translateX(-48px); opacity: 0; }
 .screen.to-left { transform: translateX(-48px); opacity: 0; pointer-events: none; }
 .screen.to-right { transform: translateX(48px); opacity: 0; pointer-events: none; }
+.screen.leaving { transition-duration: .2s; } /* 나가는 화면은 짧게: 두 화면 글자가 겹쳐 보이지 않게 */
 
-.q-title { font-size: 26px; line-height: 1.38; font-weight: 700; letter-spacing: -.025em; margin: 0; white-space: pre-line; }
-.q-sub { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.q-title { font-size: 26px; line-height: 1.3; text-wrap: balance; font-weight: 700; letter-spacing: -.025em; margin: 0; white-space: pre-line; }
+.q-sub { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
 .q-body { margin-top: 32px; }
 .err { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
 .err:empty { margin: 0; }
@@ -258,20 +253,53 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .rv-card dt { flex: none; width: 104px; color: var(--muted); font-size: 13px; line-height: 1.4; word-break: keep-all; }
 .rv-card dd { flex: 1; min-width: 0; margin: 0; color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; word-break: keep-all; font-variant-numeric: tabular-nums; }
 
+/* ---------- 밤바다 장면 (인트로 위, 완료 아래) ---------- */
+.scene { flex: none; height: 200px; margin: 0 -24px; }
+.scene svg { display: block; width: 100%; height: 100%; }
+.scene .star { fill: var(--moon); }
+.scene .moon { fill: var(--moon); transform-box: fill-box; }
+.scene .far { fill: var(--isle-far); }
+.scene .isle { fill: var(--isle); stroke: var(--isle); stroke-width: 2; stroke-linejoin: round; }
+.scene .bridge { fill: none; stroke: var(--isle); stroke-width: 1.1; stroke-linecap: round; }
+.scene .horizon { stroke: var(--moon); stroke-width: 1; opacity: .14; }
+.scene .ripple, .scene .glint, .scene .lamp path { fill: none; stroke-linecap: round; }
+.scene .ripple { stroke: var(--moon); stroke-width: 1; opacity: .13; }
+.scene .glint { stroke: var(--moon); stroke-width: 1.25; opacity: .5; }
+.scene .boat { fill: var(--isle); stroke: var(--isle); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.scene .boat .rod { fill: none; stroke-width: .9; }
+.scene .lamp circle { fill: var(--lamp); }
+.scene .lamp path { stroke: var(--lamp); stroke-width: 1.25; }
+/* 첫 로드와 접수 완료 때만: 달이 자리 잡고, 조금 뒤 배에 불이 켜져요 */
+.first .scene svg, .done .scene svg { animation: fade .9s ease both; }
+.first .scene .moon, .done .scene .moon { animation: moonrise 1.4s var(--ease) both; }
+.first .scene .lamp, .done .scene .lamp { animation: fade .5s ease 1s both; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes moonrise { from { transform: translateY(10px); } }
+.first > :not(.scene), .done > :not(.scene):not(.done-badge) { animation: rise .5s var(--ease) both; animation-delay: calc(var(--d) * 100ms); }
+.first > :nth-child(-n+3) { --d: 2; }
+.first > :nth-child(4) { --d: 3; }
+.first > :nth-child(5) { --d: 4; }
+.first > :nth-child(n+6) { --d: 5; }
+
 /* ---------- 인트로 ---------- */
-.intro { display: flex; flex-direction: column; padding-top: 56px; }
-.eyebrow { font-size: 14px; font-weight: 500; letter-spacing: .02em; color: var(--muted); font-variant-numeric: tabular-nums; }
-.poster-title { margin: 16px 0 0; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
+.intro { display: flex; flex-direction: column; padding-top: 0; }
+.eyebrow { margin: 8px 0 0; font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.poster-title { margin: 12px 0 0; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
 .poster-title .big { display: block; font-size: 64px; font-weight: 800; }
 .poster-title .sub { display: block; margin-top: 8px; font-size: 30px; font-weight: 600; letter-spacing: -.03em; color: #c9d6ec; }
-.poster-date { margin: 24px 0 0; font-size: 17px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.poster-date { margin: 20px 0 0; font-size: 17px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .poster-date b { color: var(--text); font-weight: 600; }
-.facts { margin: 40px 0 0; border-top: 1px solid var(--line); }
-.facts div { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
-.facts dt { flex: none; width: 72px; font-size: 15px; color: var(--faint); padding-top: 3px; }
-.facts dd { margin: 0; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.facts dd small { display: block; font-size: 15px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.facts { margin: 28px 0 0; border-top: 1px solid var(--line); }
+.facts div { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+.facts dt { flex: none; width: 96px; display: flex; align-items: center; gap: 8px; height: 24px; font-size: 15px; color: var(--faint); }
+.facts dt .ic { display: grid; color: var(--accent); }
+.facts dt svg.i { width: 22px; height: 22px; }
+.facts dd { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 500; line-height: 24px; font-variant-numeric: tabular-nums; }
+.facts dd small { display: block; font-size: 14px; line-height: 1.45; color: var(--muted); font-weight: 400; margin-top: 2px; }
 .intro-note { margin: 16px 0 0; color: var(--faint); font-size: 15px; }
+.intro-note + .intro-note { margin-top: 8px; }
+@media (max-width: 374px) { .facts dd { font-size: 16px; } } /* 360px에서 집결 줄이 두 줄로 넘어가지 않게 */
+@media (max-height: 760px) { .intro .scene { height: 140px; } }
 
 /* ---------- 완료 ---------- */
 .done { padding-top: 64px; }
@@ -284,7 +312,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .done .q-sub { font-size: 16px; }
 .done-msg { margin-top: 24px; color: var(--muted); font-size: 15px; line-height: 1.65; }
 .done-msg + .done-msg { margin-top: 12px; }
-.intro-note a, .done-msg a { color: var(--accent); }
+.intro-note a, .done-msg a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: from-font; padding-block: 12px; } /* 세로 패딩: 줄 높이는 그대로, 터치 영역만 넓게 */
 
 /* ---------- 하단 바 ---------- */
 .bar {
@@ -330,13 +358,14 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 
 @media (min-width: 600px) {
   .screen { padding-top: 56px; }
-  .intro, .done { padding-top: 96px; }
+  .done { padding-top: 96px; }
+  /* 넓은 화면: 480px 칼럼의 장면 양옆이 잘려 보이지 않게 */
+  .scene { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
   .screen { transition: opacity .2s ease; }
   .screen.from-right, .screen.from-left, .screen.to-left, .screen.to-right { transform: none; }
-  .wave { animation: none; }
   .cond, .opt { transition: none; }
 }
