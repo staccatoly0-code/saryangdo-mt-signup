@@ -42,7 +42,7 @@ const FIELDS = {
   region: { key: '지역', label: '사는 지역', hint: '카풀 매칭에 참고해요', type: 'text', ph: '예: 부산 해운대구', ac: 'address-level2', max: 30,
     check: v => (v ? '' : '사는 지역을 적어주세요') },
   way: { key: '오는방법', label: '이동 수단', hint: '여러 개 골라도 돼요 · 1/2(토) 10:30 가오치항 집결', type: 'choice', multi: true,
-    err: '이동 수단을 하나 이상 골라주세요',
+    err: '이동 수단을 하나 이상 골라주세요', excl: ['자차', '대중교통'],
     opts: [{ v: '자차', sub: '직접 운전', icon: IC.car }, { v: '대중교통', sub: '버스·기차', icon: IC.bus }, { v: '카풀 희망', sub: '태워주세요', icon: IC.pool }] },
   carpool: { key: '카풀가능인원', label: '카풀 가능 인원', hint: '본인 제외, 0명도 괜찮아요', type: 'stepper', when: a => a.way?.includes('자차'), min: 0, max: 10, top: '10명 이상',
     err: '몇 명까지 태워줄 수 있는지 골라주세요' },
@@ -109,9 +109,12 @@ function save() {
 // 예전 저장본은 at이 질문 id('phone' 등) → 그 질문이 있는 화면으로
 // 복수 선택 항목: 예전 단일 문자열 → 배열, 목록에 없는 값은 버리고 옵션 순서로
 const multiVal = (f, v) => f.opts.map(o => o.v).filter(x => (Array.isArray(v) ? v : [v]).includes(x));
+// excl: 함께 고를 수 없는 값들. 둘 다 들어 있으면(예전 저장본) 추측하지 않고 모두 빼서 다시 고르게
+const exclBoth = (f, v) => !!f.excl && Array.isArray(v) && f.excl.every(x => v.includes(x));
+const exclClean = (f, v) => (exclBoth(f, v) ? v.filter(x => !f.excl.includes(x)) : v);
 // 볼락: 예전 참여/불참 + 장비 → 새 카드 문구 (경험은 prune()이 정리)
 function restore(a) {
-  for (const id in FIELDS) if (FIELDS[id].multi && id in a) a[id] = multiVal(FIELDS[id], a[id]);
+  for (const id in FIELDS) if (FIELDS[id].multi && id in a) a[id] = exclClean(FIELDS[id], multiVal(FIELDS[id], a[id]));
   if (a.dusk === '불참') a.dusk = '이번엔 쉴게요';
   else if (a.dusk === '참여') a.dusk = a.gear === '없음, 대여 필요' ? '장비는 없지만 구경할게요' : OWN_GEAR;
   delete a.gear;
@@ -135,7 +138,7 @@ function errOf(id) {
   if (!visible(id) || f.optional) return '';
   if (f.check) return f.check(v ?? '');
   if (f.type === 'consent') return v && v.privacy && v.pay ? '' : '필수 항목에 동의해 주세요';
-  return v === undefined || v === '' || v.length === 0 ? f.err || '하나를 골라주세요' : '';
+  return v === undefined || v === '' || v.length === 0 || exclBoth(f, v) ? f.err || '하나를 골라주세요' : '';
 }
 const screenErrs = i => SCREENS[i].fields.map(id => [id, errOf(id)]).filter(e => e[1]);
 
@@ -348,6 +351,7 @@ const CTRL = {
         if (!c) return;
         const on = c.getAttribute('aria-checked') !== 'true';
         c.setAttribute('aria-checked', on);
+        if (on && f.excl?.includes(c.dataset.v)) opts.forEach(o => { if (o !== c && f.excl.includes(o.dataset.v)) o.setAttribute('aria-checked', false); });
         A[id] = multiVal(f, opts.filter(o => o.getAttribute('aria-checked') === 'true').map(o => o.dataset.v));
         changed(id);
       });
@@ -576,7 +580,6 @@ function renderIntro() {
   el.setAttribute('aria-labelledby', 'h-intro');
   el.innerHTML = `
     ${SCENE}
-    <p class="eyebrow">2027 겨울 MT · 참가 신청</p>
     <h1 class="poster-title" id="h-intro" tabindex="-1"><span class="big">사량도</span><span class="sub">낚시 MT</span></h1>
     <p class="poster-date"><b>2027. 1. 2 토 – 1. 3 일</b> · 1박 2일</p>
     <dl class="facts">
@@ -625,6 +628,8 @@ function payload() {
 
 async function submit() {
   if (busy) return;
+  for (const id in FIELDS) if (A[id]) A[id] = exclClean(FIELDS[id], A[id]);
+  prune();
   if (SCREENS.some((_, i) => screenErrs(i).length)) return toReview();
   busy = true;
   bar.primary.setAttribute('aria-busy', 'true');
@@ -717,6 +722,9 @@ function start(fresh) {
   else {
     const s = load();
     if (s) { at = resolveAt(s.at); editing = !!s.editing && at !== 'review'; }
+    // 복원하면서 비워진 항목이 앞 화면에 있으면 그 화면부터
+    const bad = SCREENS.findIndex((_, i) => screenErrs(i).length);
+    if (typeof at === 'number' && bad >= 0 && bad < at) at = bad;
   }
   if (!armed) { history.pushState({ form: 1 }, ''); armed = true; }
   if (at === 'review') return toReview(); // 예전 저장본에 빈 항목이 있으면 그 화면으로

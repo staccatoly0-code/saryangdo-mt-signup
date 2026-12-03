@@ -276,15 +276,14 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 @keyframes fade { from { opacity: 0; } }
 @keyframes moonrise { from { transform: translateY(10px); } }
 .first > :not(.scene), .done > :not(.scene):not(.done-badge) { animation: rise .5s var(--ease) both; animation-delay: calc(var(--d) * 100ms); }
-.first > :nth-child(-n+3) { --d: 2; }
-.first > :nth-child(4) { --d: 3; }
-.first > :nth-child(5) { --d: 4; }
-.first > :nth-child(n+6) { --d: 5; }
+.first > :nth-child(-n+2) { --d: 2; }
+.first > :nth-child(3) { --d: 3; }
+.first > :nth-child(4) { --d: 4; }
+.first > :nth-child(n+5) { --d: 5; }
 
 /* ---------- 인트로 ---------- */
 .intro { display: flex; flex-direction: column; padding-top: 0; }
-.eyebrow { margin: 8px 0 0; font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.poster-title { margin: 12px 0 0; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
+.poster-title { margin: 16px 0 0; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
 .poster-title .big { display: block; font-size: 64px; font-weight: 800; }
 .poster-title .sub { display: block; margin-top: 8px; font-size: 30px; font-weight: 600; letter-spacing: -.03em; color: #c9d6ec; }
 .poster-date { margin: 20px 0 0; font-size: 17px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
