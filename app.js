@@ -2,7 +2,7 @@
 
 // 여기만 채우면 돼요. ENDPOINT가 비어 있으면 데모 모드(콘솔 출력 후 완료 화면).
 const CONFIG = {
-  ENDPOINT: '',
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbyh5p6MsIx4C0XVhtB1cQ-6CEGuy0YjqgLy4Bb6mj9z7KsBaizPilHy8xIL_wlQ6Nax/exec',
   FEE: '○○만원',
   ACCOUNT: '추후 안내',
   REFUND: '추후 안내',
